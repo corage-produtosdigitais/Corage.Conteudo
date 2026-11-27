@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>CorAge Conteúdo</title><meta name="theme-color" content="#E7EFEA">
+<title>CorAge Conteúdo</title><meta name="theme-color" content="#EEF3EE">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="CorAge Conteúdo">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Cormorant+Garamond:wght@500;600&family=Playfair+Display:wght@700&family=Montserrat:wght@500;600&family=Allura&family=Patrick+Hand&family=Dancing+Script:wght@600&family=Fraunces:wght@600&family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -47,7 +47,8 @@ details.marca input[type=text]{width:100%;min-height:44px;padding:0 12px;font-si
 .au-pulse{animation:aup 1.4s infinite}
 
 /* ===== FUTURO: vidro, luz e movimento ===== */
-body{background:#E7EFEA;min-height:100vh;-webkit-tap-highlight-color:transparent}
+body::before{display:none!important}
+body{background:#EEF3EE;min-height:100vh;-webkit-tap-highlight-color:transparent}
 body::before{content:"";position:fixed;inset:-25%;z-index:-1;pointer-events:none;background:radial-gradient(38% 32% at 14% 8%,rgba(11,93,75,.32),transparent 70%),radial-gradient(42% 38% at 92% 28%,rgba(184,146,63,.30),transparent 70%),radial-gradient(48% 42% at 28% 96%,rgba(11,93,75,.20),transparent 70%),radial-gradient(30% 28% at 80% 80%,rgba(255,255,255,.55),transparent 70%);animation:drift 24s ease-in-out infinite alternate}
 @keyframes drift{from{transform:translate3d(-3%,-2%,0) scale(1)}to{transform:translate3d(3%,3%,0) scale(1.12)}}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -63,7 +64,7 @@ main [style*="background:#fff"]{background:rgba(255,255,255,.5)!important}
 .field-select:focus,input[type=text]:focus,textarea:focus{outline:none;border-color:var(--marsala);box-shadow:0 0 0 4px rgba(11,93,75,.14);background:rgba(255,255,255,.92)}
 .btn{background:rgba(255,255,255,.5);border:1px solid rgba(11,93,75,.28);color:var(--marsala);border-radius:14px;position:relative;overflow:hidden;-webkit-backdrop-filter:blur(14px) saturate(170%);backdrop-filter:blur(14px) saturate(170%);box-shadow:0 2px 10px rgba(20,36,31,.06),inset 0 1px 0 rgba(255,255,255,.85);transition:transform .2s cubic-bezier(.3,1.4,.5,1),box-shadow .25s,background .2s}
 .btn:active{transform:scale(.96)}
-.btn-primary{background:linear-gradient(180deg,rgba(18,122,98,.92),rgba(7,66,52,.9));color:#fff;border:1px solid rgba(255,255,255,.35);box-shadow:0 8px 22px rgba(11,93,75,.32),inset 0 1px 0 rgba(255,255,255,.38)}
+.btn-primary{background:linear-gradient(180deg,rgba(150,58,78,.95),rgba(112,32,50,.95));color:#fff;border:1px solid rgba(255,255,255,.35);box-shadow:0 8px 22px rgba(122,46,59,.30),inset 0 1px 0 rgba(255,255,255,.38)}
 .btn-primary::after{content:"";position:absolute;left:0;right:0;top:0;height:50%;background:linear-gradient(180deg,rgba(255,255,255,.22),transparent);pointer-events:none;border-radius:inherit}
 .btn:disabled{opacity:.45;box-shadow:none}
 @media (hover:hover){.btn:hover{transform:translateY(-1px);box-shadow:0 10px 26px rgba(11,93,75,.22),inset 0 1px 0 rgba(255,255,255,.9)}.btn:active{transform:scale(.96)}}
@@ -91,7 +92,7 @@ main [style*="background:#fff"]{background:rgba(255,255,255,.5)!important}
 <label for="cc-fonte">Letra da marca</label><select id="cc-fonte" class="field-select" style="width:100%;font-size:16px;padding:12px"></select>
 </div></details>
 <div class="tabs"><span class="tab-thumb" id="tab-thumb"></span><button type="button" class="pill active" data-tab="video">Vídeo</button><button type="button" class="pill" data-tab="aut">Autoridade</button><button type="button" class="pill" data-tab="est">Estratégia</button><button type="button" class="pill" data-tab="vend">Vendas</button></div>
-<div id="vf-root"></div><div id="est-root" style="display:none"></div><div id="vd-root" style="display:none"></div><div id="au-root" style="display:none"></div></main>
+<div id="vf-root"></div><div id="est-root" style="display:none"></div><div id="vd-root" style="display:none"></div><div id="au-root" style="display:none"></div><p style="text-align:center;margin:28px 0 0;font-size:13.5px;font-weight:600;letter-spacing:.3px;color:#7A2E3B">CorAge · Produtos Digitais</p></main>
 <script>
 var state=(function(){try{return JSON.parse(localStorage.getItem("cc_state")||"{}")}catch(e){return{}}})();
 var ui={};
