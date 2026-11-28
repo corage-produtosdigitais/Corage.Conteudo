@@ -102,6 +102,24 @@ h1+.sub::after{height:3px;width:56px;border-radius:3px;background:linear-gradien
 .field-select,input[type=text],textarea{border-radius:14px;border-color:#DCCFE8;background:rgba(255,255,255,.9)}
 .field-select:focus,input[type=text]:focus,textarea:focus{outline:0;border-color:#A33B4F;box-shadow:0 0 0 4px rgba(163,59,79,.18)}
 .tabs{border-bottom:1px solid rgba(123,45,142,.2)}
+
+/* ===== Prata + vidro (estilo Apple, futurista) ===== */
+body{background:radial-gradient(700px 460px at 100% -5%,rgba(163,59,79,.20),transparent 60%),radial-gradient(700px 480px at -10% 10%,rgba(79,29,94,.18),transparent 60%),linear-gradient(160deg,#F4F4F7 0%,#DCDCE2 45%,#EEEEF2 70%,#CFCFD6 100%);background-attachment:fixed}
+.card,details.marca,.menu-oculto{background:linear-gradient(160deg,rgba(255,255,255,.78),rgba(255,255,255,.38));border:1px solid rgba(255,255,255,.85);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);box-shadow:0 10px 30px rgba(60,60,80,.16),inset 0 1.5px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(150,150,170,.25)}
+.btn{background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(210,210,220,.55));border:1px solid rgba(255,255,255,.9);color:#3B1B40;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 4px 14px rgba(60,60,80,.18),inset 0 1.5px 0 #fff,inset 0 -1px 0 rgba(140,140,160,.35)}
+.btn-primary{position:relative;overflow:hidden;color:#fff;border:1px solid rgba(255,255,255,.45);background:linear-gradient(180deg,rgba(185,70,95,.92),rgba(110,30,60,.88) 55%,rgba(70,24,96,.92));box-shadow:0 8px 24px rgba(142,47,69,.45),inset 0 1.5px 0 rgba(255,255,255,.6),inset 0 -2px 4px rgba(0,0,0,.25);text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.btn-primary::before{content:"";position:absolute;left:6%;right:6%;top:2px;height:46%;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0));pointer-events:none}
+.btn-primary::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);animation:brilho 4.5s ease-in-out infinite;pointer-events:none}
+@keyframes brilho{0%,60%{left:-60%}100%{left:130%}}
+.btn-ghost{background:rgba(255,255,255,.35)}
+.pill{background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(215,215,225,.5));border:1px solid rgba(255,255,255,.9);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 3px 10px rgba(60,60,80,.14),inset 0 1.5px 0 #fff}
+.pill.active{background:linear-gradient(180deg,rgba(185,70,95,.92),rgba(80,26,90,.92));color:#fff;border-color:rgba(255,255,255,.45);box-shadow:0 6px 18px rgba(142,47,69,.4),inset 0 1.5px 0 rgba(255,255,255,.55)}
+.tabs{background:rgba(255,255,255,.45);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);border:1px solid rgba(255,255,255,.85);border-radius:999px;padding:4px;box-shadow:0 6px 20px rgba(60,60,80,.14),inset 0 1.5px 0 #fff}
+.tabs .pill{border-radius:999px!important;box-shadow:none;background:transparent;border:0}
+.tabs .pill.active,.tabs .pill[aria-selected="true"]{background:linear-gradient(180deg,#fff,#E3E3EA)!important;color:#4F1D5E!important;box-shadow:0 3px 10px rgba(60,60,80,.22),inset 0 1.5px 0 #fff}
+.field-select,input[type=text],textarea{background:linear-gradient(180deg,rgba(235,235,240,.8),rgba(255,255,255,.85));box-shadow:inset 0 2px 5px rgba(60,60,80,.14)}
+h1+.sub::after{background:linear-gradient(90deg,#C9C9D2,#fff,#9A9AA6 50%,#8E2F45)}
+.bar{background:linear-gradient(180deg,#C9C9D1,#E9E9EE);box-shadow:inset 0 1px 3px rgba(60,60,80,.25)}
 </style></head><body><main>
 <h1>CorAge <em>Conteúdo</em></h1><p class="sub">Seu vídeo pronto, com legenda, telas e final para seguir.</p>
 <details class="marca" id="cc-marca"><summary>Sua marca (preencha uma vez)</summary><div class="corpo">
