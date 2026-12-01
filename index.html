@@ -579,7 +579,8 @@ var ESTILOS=[
 {id:"uso",n:"Dica de uso",r:"Estilo: dica de uso. Mostre como usar ou combinar algo do dia a dia do público dela."},
 {id:"erro",n:"Erro comum",r:"Estilo: erro comum. Mostre o erro que as pessoas cometem e como fazer do jeito certo."},
 {id:"check",n:"Checklist",r:"Estilo: checklist. Liste 3 coisas para a pessoa conferir antes de agir."},
-{id:"tuto",n:"Mini tutorial",r:"Estilo: mini tutorial. Explique um passo a passo curto."}];
+{id:"tuto",n:"Mini tutorial",r:"Estilo: mini tutorial. Explique um passo a passo curto."},
+{id:"historia",n:"História: o que faltava",r:"Estilo: história em etapas, sobre o assunto que a pessoa escolheu. Conte em primeira pessoa, nesta ordem: 1) o que as pessoas me procuravam para pedir; 2) o que elas já tinham e que tem valor; 3) o momento em que percebi que só isso não bastava; 4) o que faltava e o que existia no lugar, que não funcionava; 5) o que passei a fazer de diferente; 6) uma frase curta que resume a ideia; 7) convite final: me chama no direct ou no link da bio, e vamos juntas pensar na melhor solução para você. Linguagem simples e leve, sem promessa de resultado."}];
 var AREAS=["Psicóloga","Terapeuta","Arteterapeuta","Esteticista","Dentista","Nutricionista","Consultora de imagem","Mentora ou coach","Arquiteta","Outra área de cuidado"];
 var TIT=["O que você tem em mãos?","Seu material","Como você quer o texto?","Comando no Gemini","Cole o texto pronto"];
 
@@ -617,6 +618,58 @@ function cmd(a){var t=get(TIPOS,a.tipo),f=get(FORMS,a.formato),es=get(ESTILOS,a.
   +"- Termine com um convite simples para a pessoa comentar, salvar ou chamar no direct.\n"
   +"- Responda só com o conteúdo pedido, sem nenhum outro texto.\n\n"
   +"Material:\n"+mat}
+
+var CARDS=null,CARDS_ERR="";
+var PAL_AREA={
+"Psicóloga":{d:"#1F4E52",l:"#DECDAF",a:"#C9A98B",f:"'Cormorant Garamond',serif",w:"600",k:1.12},
+"Terapeuta":{d:"#1F4E52",l:"#DECDAF",a:"#C9A98B",f:"'Fraunces',serif",w:"600",k:1},
+"Arteterapeuta":{d:"#B5654A",l:"#F6F1EA",a:"#6E2539",f:"'Patrick Hand',cursive",w:"400",k:1.15},
+"Esteticista":{d:"#6E2539",l:"#F2D9D4",a:"#D9A5A0",f:"'Playfair Display',serif",w:"700",k:.95},
+"Dentista":{d:"#1B4B5A",l:"#F4F6F5",a:"#7FB7BE",f:"'Montserrat',sans-serif",w:"600",k:.92},
+"Nutricionista":{d:"#4F6B3A",l:"#F4EFE0",a:"#C98B5E",f:"'Poppins',sans-serif",w:"600",k:.95},
+"Consultora de imagem":{d:"#6E2539",l:"#F6F1EA",a:"#B5654A",f:"'Fraunces',serif",w:"600",k:1},
+"Mentora ou coach":{d:"#4A2C22",l:"#F0E3D3",a:"#C9785A",f:"'Poppins',sans-serif",w:"600",k:.95},
+"Arquiteta":{d:"#2E2F33",l:"#D8CBB8",a:"#B5654A",f:"'Manrope',sans-serif",w:"700",k:.95}};
+var PAL_PADRAO={d:"#4A2C22",l:"#F6F1EA",a:"#B5654A",f:"'Poppins',sans-serif",w:"600",k:.95};
+function cardsTelas(txt){
+  var t=String(txt).replace(/\r/g,"").replace(/\*\*|__|#{1,6}\s/g,"");
+  var cut=t.search(/^\s*(legenda|hashtags?)\s*:?/im);
+  if(cut>40)t=t.slice(0,cut);
+  var parts=t.split(/^\s*(?:tela|slide|card|cartão)\s*\d+\s*[:.\-–)]*\s*$|^\s*(?:tela|slide|card|cartão)\s*\d+\s*[:.\-–)]\s*/im).map(function(x){return x.replace(/^\s*[-–•]\s*/gm,"").trim()}).filter(Boolean);
+  if(parts.length<3)parts=t.split(/\n\s*\n/).map(function(x){return x.trim()}).filter(Boolean);
+  return parts.slice(0,8);
+}
+function cardsWrap(ctx,txt,w){var out=[];txt.split("\n").forEach(function(par){var words=par.split(/\s+/).filter(Boolean),ln="";if(!words.length){out.push("");return}words.forEach(function(wd){var tt=ln?ln+" "+wd:wd;if(ctx.measureText(tt).width>w&&ln){out.push(ln);ln=wd}else ln=tt});out.push(ln)});return out}
+function cardsDraw(txt,i,n,pal,handle){
+  var W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d");
+  var capa=i===0,fim=i===n-1&&n>2,escuro=capa||fim||i%2===0;
+  var bg=fim?pal.a:(escuro?pal.d:pal.l),fg=fim?"#FFFFFF":(escuro?pal.l:pal.d),ac=fim?pal.l:(escuro?pal.a:pal.a);
+  if(fim&&pal.a.toUpperCase()==="#D9A5A0"||fim&&pal.a.toUpperCase()==="#7FB7BE"||fim&&pal.a.toUpperCase()==="#C9A98B"){bg=pal.d;fg=pal.l;ac=pal.a}
+  x.fillStyle=bg;x.fillRect(0,0,W,H);
+  x.fillStyle=ac;x.fillRect(90,120,90,8);
+  var body=capa?txt.toUpperCase():txt;
+  var bw=W-180,bh=capa?900:860,size=Math.round((capa?110:90)*pal.k),lines;
+  for(;size>=34;size-=3){x.font=pal.w+" "+size+"px "+pal.f;lines=cardsWrap(x,body,bw);if(lines.length*size*1.28<=bh)break}
+  var lh=size*1.28,total=lines.length*lh,y0=Math.max(220,(H-total)/2+10);
+  x.fillStyle=fg;x.textBaseline="top";x.textAlign="left";
+  lines.forEach(function(l,k){x.fillText(l,90,y0+k*lh)});
+  x.font="500 28px 'Poppins',sans-serif";x.fillStyle=fg;x.globalAlpha=.75;
+  x.fillText(handle||"",90,H-110);x.textAlign="right";x.fillText((i+1)+"/"+n,W-90,H-110);x.globalAlpha=1;
+  return c.toDataURL("image/png");
+}
+function cardsGerar(a){
+  var pal=PAL_AREA[a.area]||PAL_PADRAO,tel=cardsTelas(a.res);
+  if(tel.length<3){CARDS=null;CARDS_ERR="Não consegui separar as telas. Confira se o texto tem uma tela por parágrafo.";return Promise.resolve()}
+  var h=(a.handle||"").trim();if(h&&h[0]!=="@")h="@"+h;
+  var fam=pal.f.split(",")[0].replace(/'/g,"");
+  var loads=[document.fonts.load(pal.w+" 60px '"+fam+"'"),document.fonts.load("500 28px 'Poppins'")];
+  return Promise.all(loads).catch(function(){}).then(function(){CARDS=tel.map(function(tx,i){return cardsDraw(tx,i,tel.length,pal,h)});CARDS_ERR=""});
+}
+function cardsHTML(){
+  if(CARDS_ERR)return'<p style="margin:10px 0 0;font-size:15px;color:#8a2b2b">'+CARDS_ERR+'</p>';
+  if(!CARDS)return"";
+  return'<div style="margin-top:14px"><p style="margin:0 0 8px;font-size:15.5px"><b>Seus cards estão prontos.</b> Toque em Baixar em cada um.</p>'+CARDS.map(function(u,i){return'<div style="margin:0 0 12px"><img src="'+u+'" alt="Card '+(i+1)+'" style="width:100%;border-radius:12px;display:block"><a class="btn btn-ghost" style="display:block;text-align:center;text-decoration:none;margin-top:6px" href="'+u+'" download="card-'+(i+1)+'.png">Baixar card '+(i+1)+'</a></div>'}).join("")+'<button type="button" class="btn btn-primary" style="width:100%;min-height:48px" data-au="cshare">Enviar todos</button></div>';
+}
 function topo(a){return'<div style="display:flex;align-items:center;gap:6px;margin:0 0 10px">'+TIT.map(function(x,i){return'<span class="nx-tag" style="margin:0;'+(i+1===a.passo?"":"opacity:.4")+'">'+(i+1)+"</span>"}).join('<span style="flex:1;height:2px;background:var(--line)"></span>')+'</div><p style="font-size:17px;margin:0 0 10px"><b>Passo '+a.passo+" de "+TIT.length+": "+TIT[a.passo-1]+"</b></p>"}
 function nav(a,ok,rotulo){return'<div style="display:flex;gap:10px;margin-top:18px">'+(a.passo>1?'<button type="button" class="btn btn-ghost" style="min-height:48px;font-size:16px" data-au="volta">← Voltar</button>':"")+(rotulo===null?"":'<button type="button" class="btn btn-primary" style="min-height:48px;font-size:16px;flex:1" data-au="prox"'+(ok?"":" disabled")+">"+(rotulo||"Próximo →")+"</button>")+'</div><p style="margin:10px 0 0;text-align:center"><button type="button" class="btn btn-ghost btn-sm" data-au="fim">Encerrar</button></p>'}
 function salvosHTML(a){if(!a.salvos.length)return"";return'<details class="menu-oculto" name="au" style="margin:12px 0 0"><summary>Meus conteúdos guardados ('+a.salvos.length+')</summary><div class="menu-oculto-corpo">'+a.salvos.map(function(s,i){return'<div style="padding:10px 0;border-top:1px solid var(--line)"><p class="cap-sub" style="margin:0 0 4px;font-size:13.5px"><b>'+esc(s.f)+"</b> · "+esc(s.d)+'</p><p style="margin:0 0 8px;font-size:15.5px;line-height:1.5;white-space:pre-wrap">'+esc(s.t)+'</p><button type="button" class="btn btn-ghost btn-sm" data-au="scopy" data-i="'+i+'">Copiar</button> <button type="button" class="btn btn-ghost btn-sm" data-au="sdel" data-i="'+i+'">Apagar</button></div>'}).join("")+"</div></details>"}
@@ -632,13 +685,13 @@ function draw(){var a=A(),h='<details class="menu-oculto" name="au" style="margi
     +(ex?'<p style="font-size:15px;margin:0 0 6px"><span class="nx-tag" style="margin:0 8px 0 0">2</span><b>Anexe '+(t.id==="foto"?"a foto":"o áudio")+'</b></p><p class="cap-sub" style="margin:0 0 12px;font-size:14.5px;line-height:1.5">No Gemini, toque no <b>+</b> e escolha o arquivo.</p>':"")
     +'<p style="font-size:15px;margin:0 0 6px"><span class="nx-tag" style="margin:0 8px 0 0">'+(ex?3:2)+'</span><b>Cole o comando e envie</b></p><p class="cap-sub" style="margin:0 0 12px;font-size:14.5px">Quando o texto ficar pronto, volte aqui.</p><details class="menu-oculto" name="au-dica" style="margin:0"><summary>Ver o comando</summary><div class="menu-oculto-corpo"><p style="margin:0;font-size:14.5px;line-height:1.5;white-space:pre-wrap">'+esc(cmd(a))+"</p></div></details>"+nav(a,true,"Já tenho o texto →")}
   else{h+='<p class="cap-sub" style="margin:0 0 8px;font-size:14.5px">Cole aqui o que o Gemini criou. Assim fica guardado no app.</p><textarea id="au-res" rows="9" class="campo" placeholder="Cole aqui o texto pronto">'+esc(a.res)+'</textarea>';
-    if(a.feito){h+='<div style="margin:12px 0 0;padding:12px;border-radius:12px;background:#E2D5EE"><p style="margin:0 0 6px;font-size:16px"><b>Guardado.</b></p><p style="margin:0;font-size:15.5px;line-height:1.55">Ele fica em "Meus conteúdos guardados", neste celular. Próximo passo: copie o texto e cole na hora de postar no Instagram.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn btn-primary" style="flex:1" data-au="rcopy">Copiar o texto</button><a class="btn btn-ghost" style="flex:1;text-decoration:none" href="https://www.instagram.com/" target="_blank" rel="noopener">Abrir o Instagram</a></div><button type="button" class="btn btn-ghost" style="width:100%;margin-top:10px" data-au="novo">Criar outro conteúdo</button>'}
+    if(a.feito){h+='<div style="margin:12px 0 0;padding:12px;border-radius:12px;background:#E2D5EE"><p style="margin:0 0 6px;font-size:16px"><b>Guardado.</b></p><p style="margin:0;font-size:15.5px;line-height:1.55">Ele fica em "Meus conteúdos guardados", neste celular. Próximo passo: copie o texto e cole na hora de postar no Instagram.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn btn-primary" style="flex:1" data-au="rcopy">Copiar o texto</button><a class="btn btn-ghost" style="flex:1;text-decoration:none" href="https://www.instagram.com/" target="_blank" rel="noopener">Abrir o Instagram</a></div>'+(a.formato==="carrossel"?'<div style="margin-top:12px;padding:12px;border-radius:12px;background:#F3ECE3"><p style="margin:0 0 6px;font-size:15.5px"><b>Quer os cards prontos?</b></p><p class="cap-sub" style="margin:0 0 8px;font-size:14.5px">Eles saem com as cores e a letra da sua área: '+(a.area||"escolha a área")+'.</p><input id="au-handle" class="campo" placeholder="Seu @ (opcional)" value="'+esc(a.handle||"")+'"><button type="button" class="btn btn-primary" style="width:100%;margin-top:8px;min-height:48px" data-au="cards">Criar os cards</button>'+cardsHTML()+'</div>':"")+'<button type="button" class="btn btn-ghost" style="width:100%;margin-top:10px" data-au="novo">Criar outro conteúdo</button>'}
     else{h+='<div style="display:flex;gap:10px;margin-top:18px"><button type="button" class="btn btn-ghost" style="min-height:48px;font-size:16px" data-au="volta">← Voltar</button><button type="button" class="btn btn-primary" id="au-guardar" style="min-height:48px;font-size:16px;flex:1" data-au="guardar"'+(String(a.res).trim().length>20?"":" disabled")+'>Guardar no app</button></div><p class="cap-sub" style="margin:8px 0 0;font-size:14.5px">Guardar no app salva o texto neste celular, para você achar depois.</p><p style="margin:10px 0 0;text-align:center"><button type="button" class="btn btn-ghost btn-sm" data-au="fim">Encerrar</button></p>'}}
   h+="</div>"+salvosHTML(a);root.innerHTML=h}
-function zerar(){var a=A();a.passo=1;a.tipo="";a.texto="";a.fonte="";a.formato="";a.estilo="";a.res="";a.feito=false}
+function zerar(){CARDS=null;CARDS_ERR="";var a=A();a.passo=1;a.tipo="";a.texto="";a.fonte="";a.formato="";a.estilo="";a.res="";a.feito=false}
 function top(){try{window.scrollTo({top:0,behavior:"smooth"})}catch(e){}}
 root.addEventListener("input",function(ev){var t=ev.target,a=A();
-  if(t.id==="au-txt")a.texto=t.value;else if(t.id==="au-fonte")a.fonte=t.value;else if(t.id==="au-para")a.para=t.value;else if(t.id==="au-res"){a.res=t.value;var g=document.getElementById("au-guardar");if(g)g.disabled=!(String(t.value).trim().length>20);persist();return}else return;
+  if(t.id==="au-txt")a.texto=t.value;else if(t.id==="au-fonte")a.fonte=t.value;else if(t.id==="au-para")a.para=t.value;else if(t.id==="au-handle")a.handle=t.value;else if(t.id==="au-res"){a.res=t.value;var g=document.getElementById("au-guardar");if(g)g.disabled=!(String(t.value).trim().length>20);persist();return}else return;
   persist();var b=root.querySelector('[data-au="prox"]');if(b)b.disabled=!pronto(a)});
 root.addEventListener("change",function(ev){var t=ev.target,a=A();if(t.id==="au-estilo"){a.estilo=t.value;persist();return}if(t.id==="au-area"){a.area=t.value;persist();var b=root.querySelector('[data-au="prox"]');if(b)b.disabled=!pronto(a)}});
 root.addEventListener("click",function(ev){var b=ev.target.closest&&ev.target.closest("[data-au]");if(!b)return;var k=b.getAttribute("data-au"),a=A();
@@ -648,6 +701,8 @@ root.addEventListener("click",function(ev){var b=ev.target.closest&&ev.target.cl
   else if(k==="volta"){a.passo=Math.max(1,a.passo-1);a.feito=false;persist();draw();top()}
   else if(k==="gem"){if(!pronto(a))return;cp(cmd(a),"Comando copiado. Cole no Gemini.");window.open(IA_LINKS.gemini.url,"_blank","noopener")}
   else if(k==="guardar"){var tx=String(a.res).trim();if(tx.length<=20)return;var f=get(FORMS,a.formato);a.salvos.unshift({t:tx,f:f?f.n:"",d:new Date().toLocaleDateString("pt-BR")});a.salvos=a.salvos.slice(0,30);a.feito=true;persist();draw();toast("Guardado no app.")}
+  else if(k==="cards"){var hh=document.getElementById("au-handle");if(hh)a.handle=hh.value;persist();b.disabled=true;b.textContent="Criando...";cardsGerar(a).then(function(){draw()})}
+  else if(k==="cshare"){if(!CARDS)return;try{var fs=CARDS.map(function(u,i){var p=u.split(","),bs=atob(p[1]),ar=new Uint8Array(bs.length);for(var q=0;q<bs.length;q++)ar[q]=bs.charCodeAt(q);return new File([ar],"card-"+(i+1)+".png",{type:"image/png"})});if(navigator.canShare&&navigator.canShare({files:fs}))navigator.share({files:fs}).catch(function(){});else toast("Baixe um por um, tocando em Baixar.")}catch(e){toast("Baixe um por um, tocando em Baixar.")}}
   else if(k==="rcopy"){cp(String(a.res).trim(),"Texto copiado.")}
   else if(k==="novo"){zerar();persist();draw();top()}
   else if(k==="fim"){zerar();persist();draw();top();toast("Encerrado.")}
