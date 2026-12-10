@@ -896,4 +896,87 @@ else if(k==="share"&&COUT){var fs=COUT.map(function(u,i){var bs=atob(u.split(","
 document.querySelector(".tabs").addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;var s=b.getAttribute("data-tab")==="fot";CR.style.display=s?"":"none";if(s)cdraw()});
 })();
 </script>
+<script>
+(function(){
+var vf=document.getElementById("vf-root");if(!vf)return;
+var R=document.createElement("div");R.id="rv-root";vf.parentNode.insertBefore(R,vf);
+var KEY="rv-textos",PAD={t:"2026 acabando e eu...",f:"Superei dias difíceis\nEncerrei ciclos\nParei de insistir\nAprendi a dizer não\nEscolhi minha paz\nAbracei quem amo\nFloresci onde achei que não conseguiria\nMe permiti ser feliz",e:"2026, você me exigiu coragem."};
+var S={};try{S=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
+["t","f","e"].forEach(function(k){if(S[k]==null)S[k]=PAD[k]});
+var VS=[],URLS=[],busy=false,OUT=null;
+function campo(k,l,n){return'<label style="display:block;margin:12px 0 4px;font-weight:600">'+l+'</label><textarea class="campo" data-rv-k="'+k+'" rows="'+n+'" style="width:100%;font-size:16px">'+esc(S[k])+'</textarea>'}
+R.innerHTML='<details class="menu-oculto" name="rv" style="margin:0 0 14px"><summary style="font-size:17px">Modelo: meu ano em frases</summary><div class="menu-oculto-corpo">'
++'<p style="font-size:15.5px;margin:0 0 10px">Junte seus vídeos e escreva uma frase por linha. Elas entram uma de cada vez.</p>'
++'<label style="display:block;margin:0 0 4px;font-weight:600">1. Escolha até 4 vídeos</label><input type="file" id="rv-files" accept="video/*" multiple style="width:100%;font-size:15px">'
++'<p id="rv-qtd" style="font-size:14px;margin:4px 0 0"></p>'
++'<label style="display:block;margin:14px 0 0;font-weight:600">2. Os textos</label>'+campo("t","Abertura",1)+campo("f","Frases (uma por linha)",9)+campo("e","Final",2)
++'<button type="button" class="btn btn-primary" id="rv-go" style="margin-top:14px">3. Criar o vídeo</button>'
++'<p id="rv-st" role="status" style="font-size:15px;margin:10px 0 0"></p><div id="rv-out"></div></div></details>';
+function $(i){return document.getElementById(i)}
+function st(m){$("rv-st").textContent=m}
+R.addEventListener("input",function(ev){var k=ev.target.getAttribute("data-rv-k");if(!k)return;S[k]=ev.target.value;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}});
+$("rv-files").addEventListener("change",function(){
+ URLS.forEach(URL.revokeObjectURL);VS.forEach(function(v){v.remove()});
+ var fs=[].slice.call(this.files,0,4);
+ URLS=fs.map(function(f){return URL.createObjectURL(f)});
+ VS=URLS.map(function(u){var v=document.createElement("video");v.muted=true;v.playsInline=true;v.setAttribute("playsinline","");v.loop=true;v.preload="auto";v.style.cssText="position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none";v.src=u;document.body.appendChild(v);return v});
+ $("rv-qtd").textContent=fs.length?fs.length+(fs.length>1?" vídeos escolhidos, na ordem em que aparecem.":" vídeo escolhido."):"";
+});
+function quebra(c,t,max){var out=[];String(t).split("\n").forEach(function(p){var l="";p.trim().split(/\s+/).forEach(function(w){var n=l?l+" "+w:w;if(l&&c.measureText(n).width>max){out.push(l);l=w}else l=n});if(l)out.push(l)});return out}
+function pronto(v){return new Promise(function(ok,no){if(v.readyState>=2)return ok();var t=setTimeout(function(){no(new Error("video"))},15000);v.onloadeddata=function(){clearTimeout(t);ok()};v.onerror=function(){clearTimeout(t);no(new Error("video"))};v.load()})}
+function criar(){
+ if(busy)return;
+ if(!VS.length){st("Escolha pelo menos um vídeo primeiro.");return}
+ if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){st("Este aparelho não consegue criar o vídeo aqui. Atualize o navegador ou abra no Chrome.");return}
+ var T=[];if(S.t.trim())T.push({x:S.t.trim(),d:2.4,i:1});
+ S.f.split("\n").forEach(function(l){l=l.trim();if(l)T.push({x:l,d:l.length>30?2.4:2,i:0})});
+ if(S.e.trim())T.push({x:S.e.trim(),d:3,i:1});
+ if(!T.length){st("Escreva pelo menos uma frase.");return}
+ var total=0;T.forEach(function(o){o.a=total;total+=o.d});
+ busy=true;$("rv-go").disabled=true;$("rv-out").innerHTML="";st("Preparando...");
+ /* destrava os vídeos ainda dentro do toque (iPhone) */
+ VS.forEach(function(v){var p=v.play();if(p)p.then(function(){v.pause()}).catch(function(){})});
+ var W=720,H=1280,cv=document.createElement("canvas");cv.width=W;cv.height=H;var c=cv.getContext("2d");
+ var F=document.fonts?Promise.all([document.fonts.load('500 40px Poppins'),document.fonts.load('italic 500 44px Poppins')]).catch(function(){}):Promise.resolve();
+ F.then(function(){return Promise.all(VS.map(pronto))}).then(function(){
+  VS.forEach(function(v){v.pause();try{v.currentTime=0}catch(e){}});
+  var mimes=["video/mp4;codecs=avc1.42E01E","video/mp4","video/webm;codecs=vp9","video/webm"],mime=mimes.filter(function(m){return MediaRecorder.isTypeSupported(m)})[0];
+  var stream=cv.captureStream(30),op={videoBitsPerSecond:10e6};if(mime)op.mimeType=mime;
+  var rec=new MediaRecorder(stream,op),ch=[],cada=total/VS.length,atual=-1,t0=null,fim=false,saiu=false;
+  rec.ondataavailable=function(e){if(e.data&&e.data.size)ch.push(e.data)};
+  rec.onstop=function(){
+   busy=false;$("rv-go").disabled=false;VS.forEach(function(v){v.pause()});document.removeEventListener("visibilitychange",vis);
+   if(saiu){st("A tela saiu da frente e o vídeo parou. Toque em criar de novo e espere aqui.");return}
+   var tipo=(rec.mimeType||mime||"video/webm").split(";")[0],ext=tipo.indexOf("mp4")>=0?"mp4":"webm";
+   var blob=new Blob(ch,{type:tipo});if(OUT)URL.revokeObjectURL(OUT.url);
+   OUT={file:new File([blob],"meu-ano-em-frases."+ext,{type:tipo}),url:URL.createObjectURL(blob)};
+   $("rv-out").innerHTML='<video src="'+OUT.url+'" controls playsinline style="width:100%;max-width:300px;border-radius:16px;display:block;margin:6px auto"></video><button type="button" class="btn btn-primary" id="rv-share">Baixar ou enviar</button><p style="font-size:14px;margin:8px 0 0">O vídeo sai sem som. Escolha a música no Instagram.</p>';
+   st("Pronto!");
+  };
+  function vis(){if(document.hidden&&!fim){saiu=true;fim=true;rec.stop()}}
+  document.addEventListener("visibilitychange",vis);
+  function quadro(now){
+   if(fim)return;if(t0===null)t0=now;var t=(now-t0)/1000;
+   if(t>=total){fim=true;rec.stop();return}
+   var k=Math.min(VS.length-1,Math.floor(t/cada));
+   if(k!==atual){if(atual>=0)VS[atual].pause();atual=k;var p=VS[k].play();if(p)p.catch(function(){})}
+   var v=VS[k];
+   if(v.readyState>=2&&v.videoWidth){var s=Math.max(W/v.videoWidth,H/v.videoHeight),w=v.videoWidth*s,h=v.videoHeight*s;c.drawImage(v,(W-w)/2,(H-h)/2,w,h)}
+   c.fillStyle="rgba(0,0,0,.12)";c.fillRect(0,0,W,H);
+   var o=null;T.forEach(function(q){if(t>=q.a&&t<q.a+q.d)o=q});
+   if(o){var dt=t-o.a,tam=o.i?44:38;c.save();c.globalAlpha=Math.max(0,Math.min(1,dt/.3,(o.d-dt)/.25));
+    c.font=(o.i?"italic ":"")+"500 "+tam+"px Poppins, sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillStyle="#FFFAF2";c.shadowColor="rgba(0,0,0,.85)";c.shadowBlur=16;c.shadowOffsetY=2;
+    var ls=quebra(c,o.x,W-100);ls.forEach(function(l,i){var y=H*.69+(i-(ls.length-1)/2)*tam*1.35;c.fillText(l,W/2,y);c.fillText(l,W/2,y)});c.restore()}
+   st("Criando seu vídeo: "+Math.round(t/total*100)+"%. Deixe a tela aberta.");
+   requestAnimationFrame(quadro);
+  }
+  VS[0].play().catch(function(){}).then(function(){rec.start(500);requestAnimationFrame(quadro)});
+ }).catch(function(){busy=false;$("rv-go").disabled=false;st("Não consegui abrir um dos vídeos. Tente outro.")});
+}
+R.addEventListener("click",function(ev){var b=ev.target.closest&&ev.target.closest("button");if(!b)return;
+ if(b.id==="rv-go")criar();
+ else if(b.id==="rv-share"&&OUT){var d={files:[OUT.file]};if(navigator.canShare&&navigator.canShare(d))navigator.share(d).catch(function(){});else{var a=document.createElement("a");a.href=OUT.url;a.download=OUT.file.name;document.body.appendChild(a);a.click();a.remove()}}});
+document.querySelector(".tabs").addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;R.style.display=b.getAttribute("data-tab")==="video"?"":"none"});
+})();
+</script>
 </body></html>
