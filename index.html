@@ -1025,4 +1025,71 @@ document.querySelector(".tabs").addEventListener("click",function(ev){var b=ev.t
 })();
 </script>
 <script src="/nav.js" defer></script>
+<script>
+/* Carrossel de notícia */
+(function(){
+var antes=document.getElementById("cr-root");if(!antes)return;
+var R=document.createElement("div");R.id="nt-root";R.style.display="none";antes.parentNode.insertBefore(R,antes);
+var KEY="nt-textos",CORES={corage:["Marsala e verde","#6E2539","#1F4E54","#F6EFE4","#E8C98A","#8A6420"],terra:["Marrom e terracota","#8A3F2C","#4A2C22","#F6EFE4","#EFCB94","#8A5A1E"],navy:["Azul marinho e caramelo","#7A4222","#14284B","#F8F5EE","#E8C98A","#8A6420"]};
+var CAMPOS=[["noticia","Qual é a notícia? (com suas palavras)",2],["area","O que você faz",1],["rot","Capa: assunto em poucas palavras",1],["capa","Capa: frase de impacto",2],["dq","Palavra da capa em destaque",1],["cred","A frase é de outra pessoa? Dê o crédito",1],["fato","O que aconteceu",3],["fonte","Onde você viu (fonte)",1],["olhar","Seu olhar de profissional: título",2],["olhart","Seu olhar: explicação",3],["lista","Checklist (um item por linha, até 5)",4],["opiniao","Na minha opinião...",3],["pergunta","Pergunta para quem lê",2],["arroba","Seu @",1]];
+var S={cor:"corage"};try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+var OUT=null,aberta=false,editar=false;
+function v(k){return String(S[k]||"").trim()}
+function salva(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function esc(t){return String(t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")}
+function aviso(m){try{toast(m)}catch(e){alert(m)}}
+function arroba(){var h=v("arroba");if(!h){try{h=marcaArroba()||""}catch(e){}}return h?(h.charAt(0)==="@"?h:"@"+h):""}
+function comando(){return "Você é social media. Crie o texto de um carrossel de Instagram sobre esta notícia: "+v("noticia")+"\nQuem fala: "+(v("area")||"uma profissional autônoma")+".\nRegras: português simples, frases curtas, tom leve. Não invente fatos, números, datas nem falas. Sem atacar pessoas ou partidos.\nResponda SOMENTE neste formato, uma informação por linha, mantendo os nomes em maiúsculas:\nASSUNTO: (até 4 palavras)\nCAPA: (frase de impacto, até 12 palavras)\nDESTAQUE: (uma palavra da capa)\nFATO: (o que aconteceu, até 25 palavras)\nOLHAR: (título do olhar profissional, até 8 palavras)\nEXPLICA: (até 20 palavras)\nITEM: (até 4 palavras; repita esta linha 4 vezes)\nOPINIAO: (até 18 palavras)\nPERGUNTA: (até 14 palavras)"}
+function ler(t){var m={ASSUNTO:"rot",CAPA:"capa",DESTAQUE:"dq",FATO:"fato",OLHAR:"olhar",EXPLICA:"olhart",OPINIAO:"opiniao","OPINIÃO":"opiniao",PERGUNTA:"pergunta"},itens=[],n=0;String(t).split("\n").forEach(function(l){var p=l.replace(/\*/g,"").match(/^\s*(?:[-•]\s*)?([A-ZÃÇ]+)\s*:\s*(.+)$/);if(!p)return;if(p[1]==="ITEM"){itens.push(p[2].trim());n++}else if(m[p[1]]){S[m[p[1]]]=p[2].trim();n++}});if(itens.length)S.lista=itens.slice(0,5).join("\n");return n}
+function campo(c){var at='class="campo" data-nt-k="'+c[0]+'" style="margin-top:4px;width:100%;font-size:16px"';return'<label style="display:block;font-size:15px;font-weight:600;margin-top:10px">'+c[1]+(c[2]>1?'<textarea rows="'+c[2]+'" '+at+'>'+esc(S[c[0]])+'</textarea>':'<input type="text" '+at+' value="'+esc(c[0]==="arroba"?arroba():S[c[0]])+'">')+'</label>'}
+function saida(){if(!OUT)return"";return'<div style="margin-top:16px"><button type="button" class="btn btn-primary" data-nt="share" style="width:100%;min-height:50px">Salvar ou enviar todas</button>'+OUT.map(function(u,i){return'<div style="margin-top:12px"><img src="'+u+'" alt="Tela '+(i+1)+'" style="width:100%;display:block;border-radius:12px"><a class="btn btn-ghost" style="display:block;text-align:center;text-decoration:none;margin-top:6px" download="noticia-'+(i+1)+'.png" href="'+u+'">Baixar tela '+(i+1)+'</a></div>'}).join("")+'</div>'}
+function draw(){var B='style="width:100%;min-height:48px;margin-top:10px"';
+R.innerHTML='<details class="menu-oculto" id="nt-box" name="ft-modelo" style="margin-bottom:14px"'+(aberta?" open":"")+'><summary style="font-size:17px">Carrossel de notícia (até 6 telas)</summary><div class="menu-oculto-corpo"><p class="cap-sub" style="margin:0 0 6px;font-size:15.5px">Viu uma notícia? Conte o que foi e a IAsmin ajuda a transformar em post.</p>'+campo(CAMPOS[0])+campo(CAMPOS[1])
++'<button type="button" class="btn btn-primary" data-nt="cmd" '+B+'>1. Copiar o comando</button><a class="btn btn-ghost" href="https://gemini.google.com/app" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:8px;text-decoration:none">2. Abrir o Gemini e colar</a><label style="display:block;font-size:15px;font-weight:600;margin-top:10px">3. Cole aqui a resposta<textarea rows="3" class="campo" id="nt-resp" style="margin-top:4px;width:100%;font-size:16px"></textarea></label><button type="button" class="btn btn-ghost" data-nt="ler" '+B+'>4. Preencher as telas</button>'
++'<details class="menu-oculto" id="nt-ed" style="margin-top:12px"'+(editar?" open":"")+'><summary>Conferir e mudar os textos</summary><div class="menu-oculto-corpo"><p class="cap-sub" style="margin:0;font-size:14.5px">Confira os fatos na fonte antes de postar. Tela sem título fica de fora.</p>'+CAMPOS.slice(2).map(campo).join("")+'</div></details>'
++'<label style="display:block;font-size:15px;font-weight:600;margin-top:12px">Cores<select class="campo field-select" data-nt-k="cor" style="margin-top:4px;width:100%">'+Object.keys(CORES).map(function(c){return'<option value="'+c+'"'+(S.cor===c?" selected":"")+'>'+CORES[c][0]+'</option>'}).join("")+'</select></label><button type="button" class="btn btn-primary" data-nt="criar" '+B+'>Criar as telas</button><div id="nt-out">'+saida()+'</div></div></details>'}
+/* desenhos em linha, numa área de 420x300 */
+var ICO={jornal:"M80 60h220v190a20 20 0 0 0 20 20H100a20 20 0 0 1-20-20zM300 110h50v140a20 20 0 0 1-40 0M115 100h150M115 140h60v60h-60zM205 140h60M205 170h60M205 200h60M115 230h150",
+lupa:"M180 50a85 85 0 1 0 0.1 0zM244 196l90 80M140 135h80M140 165h50",
+balao:"M70 50h280a24 24 0 0 1 24 24v130a24 24 0 0 1-24 24H190l-80 56v-56H70a24 24 0 0 1-24-24V74a24 24 0 0 1 24-24zM120 115h180M120 165h120",
+balanca:"M210 50v220M140 270h140M90 90l240-40M90 90l-50 100h100zM40 190a50 34 0 0 0 100 0M330 50l-50 100h100zM280 150a50 34 0 0 0 100 0",
+coracao:"M70 50h280a24 24 0 0 1 24 24v130a24 24 0 0 1-24 24H190l-80 56v-56H70a24 24 0 0 1-24-24V74a24 24 0 0 1 24-24zM210 190c-90-52-50-118 0-72 50-46 90 20 0 72z"};
+function fonte(w,s){return w+" "+Math.round(s)+"px Poppins,sans-serif"}
+function quebra(x,t,w){var r=[],l=[],s="";String(t).split(/\s+/).filter(Boolean).forEach(function(p){var n=s?s+" "+p:p;if(s&&x.measureText(n).width>w){r.push(l);l=[];n=p}s=n;l.push(p)});if(l.length)r.push(l);return r}
+function limpo(p){return p.toLowerCase().replace(/[.,;:!?"“”]/g,"")}
+function bloco(x,t,w,s,cor,mt,dq,cd,larg){x.font=fonte(w,s);var L=quebra(x,t,larg||900),lh=s*(w>=600?1.18:1.45),marca=String(dq||"").split(/\s+/).filter(Boolean).map(limpo);return{h:L.length*lh,mt:mt,f:function(y){x.font=fonte(w,s);x.textAlign="left";x.textBaseline="middle";L.forEach(function(l,k){var px=90;l.forEach(function(p){x.fillStyle=marca.indexOf(limpo(p))>=0?cd:cor;x.fillText(p,px,y+k*lh+lh/2);px+=x.measureText(p+" ").width})})}}}
+function caixa(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+function tela(T,pos,n){var P=CORES[S.cor]||CORES.corage,m=P[1],ve=P[2],cr=P[3],g=P[4],gc=P[5],claro=T.bg==="c",c=document.createElement("canvas");c.width=1080;c.height=1350;var x=c.getContext("2d");
+x.fillStyle=claro?cr:(T.bg==="m"?m:ve);x.fillRect(0,0,1080,1350);var cor=claro?ve:cr,cd=claro?m:g,ou=claro?gc:g,B,tot,s=1;
+for(var k=0;k<30;k++){B=[];B.push(bloco(x,T.rot.toUpperCase(),500,30*s,ou,0));B.push({h:3,mt:30*s,f:function(y){x.fillStyle=ou;x.fillRect(90,y,140,3)}});
+B.push(bloco(x,T.t,600,(T.t.length>70?68:80)*s,cor,42*s,T.dq,cd));
+if(T.x)B.push(bloco(x,T.x,300,42*s,cor,38*s));
+(T.lista||[]).forEach(function(it,i){var a=bloco(x,it,500,40*s,cor,0,"","",720),h=a.h+40*s;B.push({h:h,mt:i?22*s:48*s,f:function(y){caixa(x,90,y,900,h,Math.min(50,h/2));x.strokeStyle=ou;x.lineWidth=2;x.stroke();caixa(x,130,y+h/2-22,44,44,10);x.lineWidth=4;x.stroke();x.save();x.translate(110,0);a.f(y+20*s);x.restore()}})});
+if(T.ico){var ih=270*s;B.push({h:ih,mt:54*s,f:function(y){var e=ih/300;x.save();x.translate(540-210*e,y);x.scale(e,e);x.strokeStyle=ou;x.lineWidth=7;x.lineCap="round";x.lineJoin="round";x.stroke(new Path2D(ICO[T.ico]));x.restore()}})}
+tot=B.reduce(function(a,b,j){return a+b.h+(j?b.mt:0)},0);if(tot<=1100)break;s-=.04}
+var y=80+Math.max(0,(1100-tot)/2);B.forEach(function(b,j){if(j)y+=b.mt;b.f(y);y+=b.h});
+x.textBaseline="middle";x.textAlign="left";x.font=fonte(400,28);x.fillStyle=ou;x.fillText(arroba(),90,1280);x.textAlign="right";x.fillStyle=cor;x.fillText(pos+"/"+n,990,1280);return c.toDataURL("image/png")}
+function telas(){var L=[],cred=v("cred");
+if(v("capa"))L.push({bg:"v",rot:v("rot")||"Aconteceu",t:cred?"“"+v("capa").replace(/^["“]|["”]$/g,"")+"”":v("capa"),dq:v("dq"),x:cred?"Frase de "+cred:"",ico:"jornal"});
+if(v("fato"))L.push({bg:"c",rot:"A notícia",t:"O que aconteceu",x:v("fato")+(v("fonte")?" (Fonte: "+v("fonte")+")":""),ico:"lupa"});
+if(v("olhar"))L.push({bg:"m",rot:"Meu olhar",t:v("olhar"),x:v("olhart"),ico:"balao"});
+var itens=v("lista").split("\n").map(function(a){return a.trim()}).filter(Boolean).slice(0,5);
+if(itens.length)L.push({bg:"v",rot:"Checklist",t:"Para pensar:",lista:itens});
+if(v("opiniao"))L.push({bg:"m",rot:"Na minha opinião",t:v("opiniao"),ico:"balanca"});
+if(v("pergunta"))L.push({bg:"c",rot:"E você?",t:v("pergunta"),x:"Me conta nos comentários.",ico:"coracao"});
+return L}
+function criar(){var L=telas();if(!L.length){aviso("Preencha as telas primeiro.");return}
+var f=document.fonts?Promise.all([300,400,500,600].map(function(w){return document.fonts.load(w+" 40px Poppins")})).catch(function(){}):Promise.resolve();
+f.then(function(){OUT=L.map(function(T,i){return tela(T,i+1,L.length)});var d=document.getElementById("nt-out");d.innerHTML=saida();d.scrollIntoView({behavior:"smooth"})})}
+function muda(ev){var t=ev.target,k=t.getAttribute("data-nt-k");if(!k)return;S[k]=t.value;salva();OUT=null;var d=document.getElementById("nt-out");if(d)d.innerHTML=""}
+R.addEventListener("input",muda);R.addEventListener("change",muda);
+R.addEventListener("toggle",function(ev){if(ev.target.id==="nt-box")aberta=ev.target.open;if(ev.target.id==="nt-ed")editar=ev.target.open},true);
+R.addEventListener("click",function(ev){var b=ev.target.closest&&ev.target.closest("[data-nt]");if(!b)return;var k=b.getAttribute("data-nt");
+if(k==="cmd"){if(!v("noticia")){aviso("Conte primeiro qual é a notícia.");return}navigator.clipboard.writeText(comando()).then(function(){aviso("Comando copiado. Agora abra o Gemini e cole.")},function(){aviso("Não consegui copiar. Tente de novo.")})}
+else if(k==="ler"){var t=document.getElementById("nt-resp").value;if(!ler(t)){aviso("Cole a resposta inteira do Gemini na caixa.");return}salva();OUT=null;editar=true;draw();aviso("Pronto! Confira os textos.")}
+else if(k==="criar")criar();
+else if(k==="share"&&OUT){var fs=OUT.map(function(u,i){var bs=atob(u.split(",")[1]),a=new Uint8Array(bs.length);for(var q=0;q<bs.length;q++)a[q]=bs.charCodeAt(q);return new File([a],"noticia-"+(i+1)+".png",{type:"image/png"})});if(navigator.canShare&&navigator.canShare({files:fs}))navigator.share({files:fs}).catch(function(){});else aviso("Baixe uma por uma, tocando em Baixar.")}});
+document.querySelector(".tabs").addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;var s=b.getAttribute("data-tab")==="fot";R.style.display=s?"":"none";if(s)draw()});
+})();
+</script>
 </body></html>
