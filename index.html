@@ -1113,4 +1113,57 @@ else if(k==="share"&&OUT){var fs=OUT.map(function(u,i){var bs=atob(u.split(",")[
 document.querySelector(".tabs").addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;var s=b.getAttribute("data-tab")==="fot";R.style.display=s?"":"none";if(s)draw()});
 })();
 </script>
+<script>
+/* Capas de destaque */
+(function(){
+var antes=document.getElementById("nt-root");if(!antes)return;
+var R=document.createElement("div");R.id="dc-root";R.style.display="none";antes.parentNode.insertBefore(R,antes);
+var KEY="dc-capas";
+var D=[["sobre","Sobre"],["servicos","Serviços"],["depoimentos","Depoimentos"],["duvidas","Dúvidas"],["bastidores","Bastidores"],["contato","Contato"],["agenda","Agenda"],["dicas","Dicas"],["novidades","Novidades"],["precos","Preços"],["antes","Antes e depois"],["podcast","Podcast"],["materiais","Materiais"],["cuidado","Cuidado"]];
+var P={sobre:"M50 20a14 14 0 1 0 .1 0zM22 82a28 28 0 0 1 56 0",
+servicos:"M22 36h56v40H22zM40 36v-8h20v8M22 54h56",
+depoimentos:"M20 24h60v40H44L28 78V64H20z",
+duvidas:"M50 18a32 32 0 1 0 .1 0zM40 42a10 10 0 1 1 15 9c-4 3-5 5-5 9M50 70v.1",
+bastidores:"M18 32h64v44H18zM36 32l5-8h18l5 8M50 42a12 12 0 1 0 .1 0z",
+contato:"M20 26h60v38H46L30 78V64H20zM36 45v.1M50 45v.1M64 45v.1",
+agenda:"M22 26h56v52H22zM22 42h56M36 20v12M64 20v12",
+dicas:"M50 22a20 20 0 0 0-10 37v7h20v-7a20 20 0 0 0-10-37zM42 74h16M45 82h10",
+novidades:"M50 18L58 42 82 50 58 58 50 82 42 58 18 50 42 42z",
+precos:"M22 22h30l26 26-30 30L22 52zM36 36v.1",
+antes:"M24 38h46M60 28l12 10-12 10M76 62H30M40 52l-12 10 12 10",
+podcast:"M40 18h20v38H40zM30 48a20 20 0 0 0 40 0M50 68v14M40 82h20",
+materiais:"M20 26h26v52H20zM54 26h26v52H54z",
+cuidado:"M50 80C20 58 18 34 34 28c8-3 14 2 16 8c2-6 8-11 16-8c16 6 14 30-16 52z",
+outro:"M50 18L58 42 82 50 58 58 50 82 42 58 18 50 42 42z"};
+var S={sel:["sobre","servicos","depoimentos"],outro:"",bg:"",ic:"",est:"icone",aro:"sim"};try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+var OUT=null,aberta=false;
+function salva(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function esc(t){return String(t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")}
+function aviso(m){try{toast(m)}catch(e){alert(m)}}
+function cores(){var l=[];try{l=vfLegTodas()}catch(e){}if(!l||!l.length)l=["#6E2539","#1F4E54","#4A2C22","#9C4A32","#EDE0CC","#F6EFE4"];return l}
+function nomeCor(c){try{return vfLegCorNome(c)}catch(e){return c}}
+function luz(h){var n=parseInt(String(h).slice(1),16);return((n>>16&255)*299+(n>>8&255)*587+(n&255)*114)/1000}
+function padrao(){var l=cores(),esc_=l.slice().sort(function(a,b){return luz(a)-luz(b)});var bg=S.bg&&l.indexOf(S.bg)>=0?S.bg:esc_[0],ic=S.ic&&l.indexOf(S.ic)>=0?S.ic:esc_[esc_.length-1];if(bg===ic&&esc_.length>1)ic=esc_[esc_.length-1];return{bg:bg,ic:ic}}
+function lista(){var o=[];S.sel.forEach(function(k){var d=D.filter(function(x){return x[0]===k})[0];if(d)o.push({k:k,n:d[1]})});if(String(S.outro).trim())o.push({k:"outro",n:String(S.outro).trim()});return o}
+function capa(it){var c=document.createElement("canvas");c.width=1080;c.height=1920;var x=c.getContext("2d"),p=padrao();x.fillStyle=p.bg;x.fillRect(0,0,1080,1920);
+if(S.aro==="sim"){x.strokeStyle="#E8C98A";x.lineWidth=5;x.beginPath();x.arc(540,960,330,0,Math.PI*2);x.stroke()}
+x.strokeStyle=p.ic;x.fillStyle=p.ic;
+if(S.est==="inicial"){x.font="italic 500 430px 'Cormorant Garamond',serif";x.textAlign="center";x.textBaseline="middle";x.fillText(it.n.charAt(0).toUpperCase(),540,985)}
+else{x.save();x.translate(540-250,960-250);x.scale(5,5);x.lineWidth=3.2;x.lineCap="round";x.lineJoin="round";x.stroke(new Path2D(P[it.k]||P.outro));x.restore()}
+return c.toDataURL("image/png")}
+function criar(){var l=lista();if(!l.length){aviso("Escolha pelo menos um destaque.");return}var f=document.fonts&&document.fonts.load?document.fonts.load("italic 500 100px 'Cormorant Garamond'").catch(function(){}):Promise.resolve();f.then(function(){OUT=l.map(function(it){return{n:it.n,u:capa(it)}});draw();var d=document.getElementById("dc-out");if(d)d.scrollIntoView({behavior:"smooth"})})}
+function opc(id,val,ops){return'<select class="campo field-select" data-dc="'+id+'" style="width:100%;margin-top:4px">'+ops.map(function(o){return'<option value="'+esc(o[0])+'"'+(String(o[0])===String(val)?" selected":"")+">"+esc(o[1])+"</option>"}).join("")+"</select>"}
+function saida(){if(!OUT)return"";return'<div id="dc-out" style="margin-top:16px"><button type="button" class="btn btn-primary" data-dc-a="share" style="width:100%;min-height:50px">Salvar ou enviar todas</button><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px">'+OUT.map(function(o,i){return'<div style="text-align:center"><img src="'+o.u+'" alt="Capa '+esc(o.n)+'" style="width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:50%;display:block"><p style="margin:6px 0 4px;font-size:14px">'+esc(o.n)+'</p><a class="btn btn-ghost btn-sm" style="min-height:40px" download="destaque-'+(i+1)+'.png" href="'+o.u+'">Baixar</a></div>'}).join("")+'</div><details class="menu-oculto" style="margin-top:12px"><summary>Como colocar nos destaques</summary><div class="menu-oculto-corpo"><p style="margin:0;font-size:15px;line-height:1.55">No seu perfil, toque no destaque, depois em <b>Editar</b> e em <b>Editar capa</b>. Escolha a imagem salva na galeria. O nome fica embaixo, o Instagram mostra só o círculo.</p></div></details></div>'}
+function draw(){var p=padrao(),cs=cores().map(function(c){return[c,nomeCor(c)]});
+R.innerHTML='<details class="menu-oculto" id="dc-box" name="ft-modelo" style="margin-bottom:14px"'+(aberta?" open":"")+'><summary style="font-size:17px">Capas dos destaques</summary><div class="menu-oculto-corpo"><p class="cap-sub" style="margin:0 0 10px;font-size:14.5px;line-height:1.5">Capas redondas nas cores da sua marca, prontas em segundos.</p><p style="margin:0 0 6px;font-size:15px"><b>1. Escolha os destaques</b></p><div style="display:flex;flex-wrap:wrap;gap:8px">'+D.map(function(d){var on=S.sel.indexOf(d[0])>=0;return'<button type="button" class="pill'+(on?" active":"")+'" data-dc-a="tg" data-v="'+d[0]+'">'+d[1]+"</button>"}).join("")+'</div><input type="text" class="campo" data-dc-in="outro" placeholder="Outro nome (opcional)" value="'+esc(S.outro)+'" style="margin-top:10px;width:100%;font-size:16px"><p style="margin:14px 0 0;font-size:15px"><b>2. Estilo</b></p><label style="display:block;font-size:15px;margin-top:6px">Desenho'+opc("est",S.est,[["icone","Ícone de linha"],["inicial","Só a inicial"]])+'</label><label style="display:block;font-size:15px;margin-top:6px">Cor do fundo'+opc("bg",p.bg,cs)+'</label><label style="display:block;font-size:15px;margin-top:6px">Cor do desenho'+opc("ic",p.ic,cs)+'</label><label style="display:block;font-size:15px;margin-top:6px">Aro dourado'+opc("aro",S.aro,[["sim","Com aro fino"],["nao","Sem aro"]])+'</label><button type="button" class="btn btn-primary" data-dc-a="criar" style="width:100%;min-height:50px;margin-top:14px">Criar as capas</button>'+saida()+"</div></details>"}
+R.addEventListener("toggle",function(e){if(e.target.id==="dc-box")aberta=e.target.open},true);
+R.addEventListener("input",function(ev){var t=ev.target;if(t.getAttribute("data-dc-in")==="outro"){S.outro=t.value;salva()}});
+R.addEventListener("change",function(ev){var t=ev.target,k=t.getAttribute("data-dc");if(!k)return;S[k]=t.value;salva();OUT=null;draw()});
+R.addEventListener("click",function(ev){var b=ev.target.closest&&ev.target.closest("[data-dc-a]");if(!b)return;var a=b.getAttribute("data-dc-a");
+if(a==="tg"){var v=b.getAttribute("data-v"),i=S.sel.indexOf(v);if(i>=0)S.sel.splice(i,1);else S.sel.push(v);salva();OUT=null;aberta=true;draw()}
+else if(a==="criar"){aberta=true;criar()}
+else if(a==="share"&&OUT){var fs=OUT.map(function(o,i){var bs=atob(o.u.split(",")[1]),ar=new Uint8Array(bs.length);for(var q=0;q<bs.length;q++)ar[q]=bs.charCodeAt(q);return new File([ar],"destaque-"+(i+1)+".png",{type:"image/png"})});if(navigator.canShare&&navigator.canShare({files:fs}))navigator.share({files:fs}).catch(function(){});else aviso("Baixe uma por uma, tocando em Baixar.")}});
+document.querySelector(".tabs").addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;var s=b.getAttribute("data-tab")==="fot";R.style.display=s?"":"none";if(s)draw()});
+})();
+</script>
 </body></html>
