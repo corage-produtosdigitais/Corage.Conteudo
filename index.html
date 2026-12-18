@@ -640,6 +640,7 @@ var FMT=[
 {id:"umdia",o:"humanizar",n:"Um dia comigo sendo...",r:"Formato: um dia comigo sendo [a profissão dela]. Telas 2 a 6: manhã, meio do dia, tarde, fim do dia e noite, uma por tela, com uma frase curta sobre cada momento. Nada de dados de clientes. Em cada tela, escreva o texto curto que vai em cima da imagem e, entre parênteses, a foto da galeria dela que combina (nunca foto de cliente ou paciente)."},
 {id:"recap",o:"humanizar",n:"Daily recap",r:"Formato: daily recap, o resumo do dia. Telas 2 a 6: cinco momentos do dia, um por tela, cada um com um título curto e uma frase leve. Em cada tela, escreva o texto curto que vai em cima da imagem e, entre parênteses, a foto da galeria dela que combina (nunca foto de cliente ou paciente)."}];
 var AREAS=["Psicóloga","Terapeuta","Arteterapeuta","Esteticista","Dentista","Nutricionista","Consultora de imagem","Mentora ou coach","Arquiteta","Outra área de cuidado"];
+var HUMAREA={"Psicóloga":"livros e filmes que fizeram pensar, ritual antes de atender, pausa entre atendimentos, hábitos de cuidado (nunca mostre paciente, agenda ou prontuário)","Terapeuta":"ritual de preparar a sala, leituras, práticas de autocuidado, a pausa depois do atendimento (nunca mostre cliente)","Arteterapeuta":"materiais de arte, mesa de trabalho, processos criativos próprios, cores e papéis favoritos (nunca mostre a produção de cliente)","Esteticista":"rotina de skin care, produtos que ama usar, cabine arrumada, ritual de cuidado de si (sem antes e depois de cliente)","Dentista":"rotina no consultório, estudos e cursos, cuidados do dia a dia com os próprios dentes, um café depois do atendimento (sem fotos de paciente)","Nutricionista":"feira e mercado, receitas testadas, marmitas, ritual de preparar a semana, cozinha arrumada (sem antes e depois, sem foto de paciente)","Consultora de imagem":"closet, peças favoritas, looks do dia, tecidos e cores que ama, referências de estilo (sem foto de cliente sem autorização)","Mentora ou coach":"rotina de estudo, leituras, caderno de ideias, ritual de planejar a semana, bastidores das mentorias (sem dados de mentorada)","Arquiteta":"obras e visitas, materiais e texturas, mesa de projeto, referências, cafés entre reuniões (sem expor dados do cliente)","Outra área de cuidado":"rotina de trabalho, hábitos de cuidado, leituras, bastidores simples do dia a dia (sem dados de cliente)"};
 var TIT=["O que você tem em mãos?","Seu material","Como você quer o texto?","Comando no Gemini","Cole o texto pronto"];
 
 function A(){var a=state.aut||(state.aut={});if(!a.passo)a.passo=1;if(!a.salvos)a.salvos=[];if(!a.sem)a.sem={k:"",f:{}};["texto","fonte","res","tipo","formato","area","objetivo","fmt","resumo"].forEach(function(k){if(a[k]==null)a[k]=""});return a}
@@ -662,7 +663,8 @@ function cmd(a){var t=get(TIPOS,a.tipo),f=get(FORMS,a.formato),es=get(ESTILOS,a.
   +(e.vende?"O que ela oferece: "+e.vende+"\n":"")
   +"Tipo de material: "+t.n+"\n"
   +(t.fonte&&String(a.fonte).trim()?"Autor e fonte: "+String(a.fonte).trim()+"\n":"")
-  +(m?"Marca: "+m.pos+" Tom de voz: "+m.tom+".\n":"")
+  +(fm&&fm.o==="humanizar"?"Este é um post humanizado: adapte os exemplos ao dia a dia real desta profissão, sem copiar literalmente. Ideias da área: "+(HUMAREA[a.area]||HUMAREA["Outra área de cuidado"])+".\n":"")
++(m?"Marca: "+m.pos+" Tom de voz: "+m.tom+".\n":"")
   +"\nRegras:\n"
   +"- Use SÓ as ideias do material. Não invente frases, dados, estudos, nomes nem autores.\n"
   +"- Só cite autor ou fonte se estiver informado acima. Se não estiver, não cite ninguém.\n"
