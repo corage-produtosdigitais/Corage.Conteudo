@@ -3,7 +3,7 @@
 <title>CorAge Conteúdo</title><meta name="theme-color" content="#7A2E3B">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png?v=6"><link rel="icon" href="icon-192.png?v=6">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="CorAge Conteúdo">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Cormorant+Garamond:wght@500;600&family=Playfair+Display:wght@700&family=Montserrat:wght@500;600&family=Allura&family=Patrick+Hand&family=Dancing+Script:wght@600&family=Fraunces:wght@600&family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&family=Sora:wght@500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Playfair+Display:wght@700&family=Montserrat:wght@500;600&family=Allura&family=Patrick+Hand&family=Dancing+Script:wght@600&family=Fraunces:wght@600&family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&family=Sora:wght@500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#F3ECF8;--surface:#FBF8FD;--ink:#241530;--ink-soft:#6B5A7A;--marsala:#7B2D8E;--verde:#A33B4F;--line:#DCCFE8;--cinza:#A33B4F}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
@@ -584,6 +584,9 @@ var FORMS=[
 {id:"legenda",n:"Legenda",d:"Texto para acompanhar a foto ou o vídeo",r:"Entregue SOMENTE uma legenda para Instagram, com até 800 caracteres, primeira linha forte e parágrafos curtos. Não escreva roteiro nem carrossel."},
 {id:"carrossel",n:"Carrossel",d:"7 telas com texto curto",r:"Entregue SOMENTE o texto de um carrossel de 7 telas. A tela 1 é uma capa de impacto, em letras maiúsculas. Cada tela tem um título curto e no máximo 25 palavras. A tela 7 é o convite final. Não escreva legenda."},
 {id:"roteiro",n:"Roteiro de vídeo",d:"Para gravar um vídeo de até 1 minuto",r:"Entregue SOMENTE um roteiro de vídeo de 40 a 60 segundos, com gancho, desenvolvimento e fechamento, dizendo o que falar e o que mostrar em cada cena. Não escreva legenda."},
+{id:"pensamento",n:"Pensamento (frase)",d:"Frase curta para post estilo rede social",r:"Entregue SOMENTE uma frase de pensamento para um post de Instagram: uma frase firme e acolhedora de até 15 palavras, seguida de uma legenda de 2 a 3 linhas que convida a pessoa a refletir e salvar. Não escreva carrossel."},
+{id:"pergunta",n:"Pergunta do dia",d:"Uma pergunta que convida a comentar",r:"Entregue SOMENTE uma pergunta do dia para Instagram: uma pergunta curta e simples que a pessoa responde com facilidade, seguida de uma legenda de 2 linhas pedindo que comente. Não escreva carrossel."},
+{id:"stories",n:"Sequência de Stories",d:"5 telas curtas para os stories",r:"Entregue SOMENTE uma sequência de 5 stories. Escreva Story 1 a Story 5, cada um com no máximo 25 palavras. O story 1 chama a atenção, o 2 a 4 desenvolvem uma ideia só, e o 5 convida para uma ação simples (responder, mandar mensagem ou clicar no link). Não escreva legenda."},
 {id:"status",n:"Texto de status ou stories",d:"Curto, cabe em uma tela",r:"Entregue SOMENTE um texto curto para status ou stories, com até 280 caracteres, que caiba em uma tela. Não escreva legenda nem roteiro."},
 {id:"audio",n:"Áudio curto",d:"Para mandar no WhatsApp ou gravar",r:"Entregue SOMENTE um roteiro de áudio de 30 a 40 segundos, para ela falar de forma natural, com início, meio e fim. Não escreva legenda."}];
 var ESTILOS=[
@@ -627,7 +630,7 @@ var FMT=[
 var AREAS=["Psicóloga","Terapeuta","Arteterapeuta","Esteticista","Dentista","Nutricionista","Consultora de imagem","Mentora ou coach","Arquiteta","Outra área de cuidado"];
 var TIT=["O que você tem em mãos?","Seu material","Como você quer o texto?","Comando no Gemini","Cole o texto pronto"];
 
-function A(){var a=state.aut||(state.aut={});if(!a.passo)a.passo=1;if(!a.salvos)a.salvos=[];["texto","fonte","res","tipo","formato","area","objetivo","fmt","resumo"].forEach(function(k){if(a[k]==null)a[k]=""});return a}
+function A(){var a=state.aut||(state.aut={});if(!a.passo)a.passo=1;if(!a.salvos)a.salvos=[];if(!a.sem)a.sem={k:"",f:{}};["texto","fonte","res","tipo","formato","area","objetivo","fmt","resumo"].forEach(function(k){if(a[k]==null)a[k]=""});return a}
 function est(){return state.est||{}}
 function get(arr,id){for(var i=0;i<arr.length;i++)if(arr[i].id===id)return arr[i];return null}
 function para(a){return a.para!=null?a.para:(est().para||"")}
@@ -690,13 +693,16 @@ function cardsDraw(txt,i,n,pal,handle){
   if(fim&&pal.a.toUpperCase()==="#D9A5A0"||fim&&pal.a.toUpperCase()==="#7FB7BE"||fim&&pal.a.toUpperCase()==="#C9A98B"){bg=pal.d;fg=pal.l;ac=pal.a}
   x.fillStyle=bg;x.fillRect(0,0,W,H);
   x.fillStyle=ac;x.fillRect(90,120,90,8);
-  var body=capa?txt.toUpperCase():txt;
-  var bw=W-180,bh=capa?900:860,size=Math.round((capa?110:90)*pal.k),lines;
-  for(;size>=34;size-=3){x.font=pal.w+" "+size+"px "+pal.f;lines=cardsWrap(x,body,bw);if(lines.length*size*1.28<=bh)break}
-  var lh=size*1.28,total=lines.length*lh,y0=Math.max(220,(H-total)/2+10);
-  x.fillStyle=fg;x.textBaseline="top";x.textAlign="left";
-  lines.forEach(function(l,k){x.fillText(l,90,y0+k*lh)});
-  x.font="500 28px 'Poppins',sans-serif";x.fillStyle=fg;x.globalAlpha=.75;
+  var pt=String(txt).split("\n"),tt=pt[0].trim(),bd=pt.slice(1).join("\n").trim();if(capa){tt=txt.toUpperCase();bd=""}
+  var bw=W-180,bh=capa?900:860,size=Math.round((capa?110:84)*pal.k),tl,bl,gap=0,ft=(capa?"700":"600")+" ",lh,total;
+  for(;size>=34;size-=3){x.font=ft+size+"px 'Poppins',sans-serif";tl=cardsWrap(x,tt,bw);lh=size*1.25;bl=[];gap=0;var bs=Math.round(size*.82*1.2);
+    if(bd){x.font="italic 500 "+bs+"px 'Cormorant Garamond',serif";bl=cardsWrap(x,bd,bw);gap=size*.5}
+    total=tl.length*lh+gap+bl.length*bs*1.25;if(total<=bh)break}
+  var y0=Math.max(220,(H-total)/2+10);
+  x.fillStyle=fg;x.textBaseline="top";x.textAlign="left";x.font=ft+size+"px 'Poppins',sans-serif";
+  tl.forEach(function(l,k){x.fillText(l,90,y0+k*lh)});
+  if(bl.length){var by=y0+tl.length*lh+gap,bs2=Math.round(size*.82*1.2);x.font="italic 500 "+bs2+"px 'Cormorant Garamond',serif";x.fillStyle=fim?fg:(escuro?pal.l:pal.d);bl.forEach(function(l,k){x.fillText(l,90,by+k*bs2*1.25)})}
+  x.font="300 28px 'Poppins',sans-serif";x.fillStyle=fg;x.globalAlpha=.8;
   x.fillText(handle||"",90,H-110);x.textAlign="right";x.fillText((i+1)+"/"+n,W-90,H-110);x.globalAlpha=1;
   return c.toDataURL("image/png");
 }
@@ -705,7 +711,7 @@ function cardsGerar(a){
   if(tel.length<3){CARDS=null;CARDS_ERR="Não consegui separar as telas. Confira se o texto tem uma tela por parágrafo.";return Promise.resolve()}
   var h=(a.handle||"").trim();if(h&&h[0]!=="@")h="@"+h;
   var fam=pal.f.split(",")[0].replace(/'/g,"");
-  var loads=[document.fonts.load(pal.w+" 60px '"+fam+"'"),document.fonts.load("500 28px 'Poppins'")];
+  var loads=[document.fonts.load("600 60px 'Poppins'"),document.fonts.load("700 60px 'Poppins'"),document.fonts.load("300 28px 'Poppins'"),document.fonts.load("italic 500 60px 'Cormorant Garamond'")];
   return Promise.all(loads).catch(function(){}).then(function(){CARDS=tel.map(function(tx,i){return cardsDraw(tx,i,tel.length,pal,h)});CARDS_ERR=""});
 }
 function cardsHTML(){
@@ -718,7 +724,10 @@ function nav(a,ok,rotulo){return'<div style="display:flex;gap:10px;margin-top:18
 function salvosHTML(a){if(!a.salvos.length)return"";return'<details class="menu-oculto" name="au" style="margin:12px 0 0"><summary>Meus conteúdos guardados ('+a.salvos.length+')</summary><div class="menu-oculto-corpo">'+a.salvos.map(function(s,i){return'<div style="padding:10px 0;border-top:1px solid var(--line)"><p class="cap-sub" style="margin:0 0 4px;font-size:13.5px"><b>'+esc(s.f)+"</b> · "+esc(s.d)+'</p><p style="margin:0 0 8px;font-size:15.5px;line-height:1.5;white-space:pre-wrap">'+esc(s.t)+'</p><button type="button" class="btn btn-ghost btn-sm" data-au="scopy" data-i="'+i+'">Copiar</button> <button type="button" class="btn btn-ghost btn-sm" data-au="sdel" data-i="'+i+'">Apagar</button></div>'}).join("")+"</div></details>"}
 function estiloHTML(a){return'<label class="lab">Estilo do conteúdo (opcional)</label><select id="au-estilo" class="field-select campo">'+ESTILOS.map(function(x){return'<option value="'+x.id+'"'+((a.estilo||"")===x.id?" selected":"")+">"+x.n+"</option>"}).join("")+'</select><p class="cap-sub" style="margin:6px 0 0;font-size:14.5px">Se não souber, deixe o Gemini escolher.</p>'}
 function fmtHTML(a){var lista=FMT.filter(function(x){return x.o===a.objetivo});return'<label class="lab">O que o carrossel vai fazer?</label><select id="au-obj" class="field-select campo"><option value="">Deixe o Gemini escolher</option>'+OBJ.map(function(x){return'<option value="'+x.id+'"'+(a.objetivo===x.id?" selected":"")+">"+x.n+"</option>"}).join("")+'</select>'+(a.objetivo?'<label class="lab">Formato do carrossel</label><select id="au-fmt" class="field-select campo"><option value="">Escolha...</option>'+lista.map(function(x){return'<option value="'+x.id+'"'+(a.fmt===x.id?" selected":"")+">"+x.n+"</option>"}).join("")+'</select>':"")+'<p class="cap-sub" style="margin:6px 0 0;font-size:14.5px">Se não souber, deixe o Gemini escolher.</p>'}
-function draw(){var a=A(),h='<details class="menu-oculto" name="au" style="margin:0 0 12px"><summary>O que é conteúdo de autoridade?</summary><div class="menu-oculto-corpo"><p style="margin:0;font-size:15.5px;line-height:1.6">É o post que mostra que você sabe do que fala. Você traz o que já tem (um rascunho, um trecho de palestra, uma anotação) e ele vira um texto pronto, no seu jeito.</p></div></details><div class="card'+(a.passo!==window.__auP?" au-in":"")+'">'+topo(a),t=get(TIPOS,a.tipo);window.__auP=a.passo;
+var CAL=[["seg","Seg","Dica da semana","carrossel","lista","atrair"],["ter","Ter","Pensamento","pensamento","",""],["qua","Qua","Mito ou verdade","carrossel","mitos","atrair"],["qui","Qui","Você se identifica?","carrossel","situacao","conectar"],["sex","Sex","Pergunta do dia","pergunta","",""],["dom","Dom","Sequência de Stories","stories","",""]];
+function semKey(){var d=new Date(),t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())),n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);var y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return t.getUTCFullYear()+"-S"+Math.ceil(((t-y)/864e5+1)/7)}
+function calHTML(a){var k=semKey();if(a.sem.k!==k){a.sem={k:k,f:{}}}var n=CAL.filter(function(c){return a.sem.f[c[0]]}).length;return'<details class="menu-oculto" name="au" style="margin:0 0 12px"><summary>Meu calendário da semana ('+n+" de "+CAL.length+')</summary><div class="menu-oculto-corpo"><p class="cap-sub" style="margin:0 0 10px;font-size:14.5px;line-height:1.5">Seis tipos de post que se repetem toda semana. Toque em Criar e marque quando postar. Ao virar a semana, as marcas zeram.</p>'+CAL.map(function(c){var ok=a.sem.f[c[0]];return'<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)"><button type="button" class="btn btn-ghost btn-sm" style="min-width:48px;min-height:48px;font-size:20px" data-au="calck" data-v="'+c[0]+'" aria-label="Marcar como postado">'+(ok?"✓":"○")+'</button><div style="flex:1"><p style="margin:0;font-size:15.5px"><b>'+c[1]+" · "+c[2]+'</b></p></div><button type="button" class="btn btn-ghost btn-sm" style="min-height:44px" data-au="calnew" data-v="'+c[0]+'">Criar</button></div>'}).join("")+"</div></details>"}
+function draw(){var a=A(),h=calHTML(a)+'<details class="menu-oculto" name="au" style="margin:0 0 12px"><summary>O que é conteúdo de autoridade?</summary><div class="menu-oculto-corpo"><p style="margin:0;font-size:15.5px;line-height:1.6">É o post que mostra que você sabe do que fala. Você traz o que já tem (um rascunho, um trecho de palestra, uma anotação) e ele vira um texto pronto, no seu jeito.</p></div></details><div class="card'+(a.passo!==window.__auP?" au-in":"")+'">'+topo(a),t=get(TIPOS,a.tipo);window.__auP=a.passo;
   if(a.passo===1){h+='<p class="cap-sub" style="margin:0 0 10px;font-size:14.5px">Escolha uma opção.</p>'+TIPOS.map(function(x){return'<button type="button" class="au-op'+(a.tipo===x.id?" sel":"")+'" data-au="tipo" data-v="'+x.id+'">'+x.n+"<small>"+x.d+"</small></button>"}).join("")+nav(a,pronto(a))}
   else if(a.passo===2){
     if(t.txt){h+='<p class="cap-sub" style="margin:0 0 8px;font-size:14.5px">Pode ser bagunçado. O que importa é a ideia.</p><textarea id="au-txt" rows="9" class="campo" placeholder="Cole ou escreva aqui">'+esc(a.texto)+'</textarea><details class="menu-oculto" name="au-dica" style="margin:10px 0 0"><summary>Prefere falar em vez de digitar?</summary><div class="menu-oculto-corpo"><p style="margin:0;font-size:15.5px;line-height:1.55">No teclado do celular, toque no microfone e fale. O texto aparece sozinho na caixa.</p></div></details>'+(t.fonte?'<label class="lab">Nome do autor e do livro</label><input type="text" id="au-fonte" class="campo" placeholder="Ex.: Nome do autor, título do livro" value="'+esc(a.fonte)+'"><p class="cap-sub" style="margin:6px 0 0;font-size:14.5px">Escreva igual está no livro, para não sair autor errado.</p>':"")}
@@ -748,6 +757,8 @@ root.addEventListener("click",function(ev){var b=ev.target.closest&&ev.target.cl
   else if(k==="guardar"){var tx=String(a.res).trim();if(tx.length<=20)return;var f=get(FORMS,a.formato);a.salvos.unshift({t:tx,f:f?f.n:"",d:new Date().toLocaleDateString("pt-BR")});a.salvos=a.salvos.slice(0,30);a.feito=true;persist();draw();toast("Guardado no app.")}
   else if(k==="cards"){var hh=document.getElementById("au-handle");if(hh)a.handle=hh.value;persist();b.disabled=true;b.textContent="Criando...";cardsGerar(a).then(function(){draw()})}
   else if(k==="cshare"){if(!CARDS)return;try{var fs=CARDS.map(function(u,i){var p=u.split(","),bs=atob(p[1]),ar=new Uint8Array(bs.length);for(var q=0;q<bs.length;q++)ar[q]=bs.charCodeAt(q);return new File([ar],"card-"+(i+1)+".png",{type:"image/png"})});if(navigator.canShare&&navigator.canShare({files:fs}))navigator.share({files:fs}).catch(function(){});else toast("Baixe um por um, tocando em Baixar.")}catch(e){toast("Baixe um por um, tocando em Baixar.")}}
+  else if(k==="calck"){var ck=b.getAttribute("data-v");a.sem.f[ck]=!a.sem.f[ck];persist();draw()}
+  else if(k==="calnew"){var cc=CAL.filter(function(c){return c[0]===b.getAttribute("data-v")})[0];if(!cc)return;zerar();a=A();a.formato=cc[3];a.fmt=cc[4];a.objetivo=cc[5];persist();draw();top();toast("Escolha o que você tem em mãos e toque em Próximo.")}
   else if(k==="rcopy"){cp(String(a.res).trim(),"Texto copiado.")}
   else if(k==="resumo"){a.resumoOn=true;persist();cp("Faça um resumo curto, em até 3 linhas e em português do Brasil, do que este conteúdo passa para quem lê: a ideia principal, o tom e o convite final. Responda só com o resumo, sem nenhum outro texto.\n\nConteúdo:\n"+String(a.res).trim(),"Comando copiado. Cole no Gemini e volte aqui.");draw();window.open(IA_LINKS.gemini.url,"_blank","noopener")}
   else if(k==="resumo-ok"){var rt=document.getElementById("au-resumo"),rv=rt?String(rt.value).trim():"";if(rv.length<10){toast("Cole o resumo do Gemini primeiro.");return}a.resumo=rv;a.resumoOn=false;persist();draw();toast("Resumo guardado.")}
