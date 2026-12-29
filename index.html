@@ -463,7 +463,7 @@ function caixaRecolhivel(titulo,corpoHTML){return'<details class="menu-oculto" s
 var cs=guia().cores;c.forEach(function(x,i){x.value=cs[i]||"#000000";x.addEventListener("input",function(){state.cores=c.map(function(y){return y.value.toUpperCase()});persist();try{vfPrevia()}catch(e){}})});
 a.value=state.marcaArroba||"";a.addEventListener("input",function(){var v=a.value.replace(/\s+/g,"");if(v&&v.charAt(0)!=="@")v="@"+v;state.marcaArroba=v;persist();try{vfPrevia()}catch(e){}});
 f.innerHTML=CC_FONTES.map(function(x){return'<option value="'+x.id+'">'+x.nome+"</option>"}).join("");f.value=state.marcaFonte||"poppins";f.addEventListener("change",function(){state.marcaFonte=f.value;persist();try{vfFontePronta().then(vfPrevia)}catch(e){}});
-if(!state.marcaArroba&&!state.cores)document.getElementById("cc-marca").open=true})();
+})();
 
 (function(){
 var root=document.getElementById("est-root"),vroot=document.getElementById("vf-root");
