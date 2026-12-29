@@ -1262,4 +1262,39 @@ else if(a==="bio-cp"){cp(M.bios[+b.getAttribute("data-i")])}});
 document.querySelector(".tabs").addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;var s=b.getAttribute("data-tab")==="aut";R.style.display=s?"":"none";if(s)draw()});
 })();
 </script>
+<style>
+main .tabs{display:none!important}
+body.cc-home main>*:not(#cc-b):not(#cc-oi):not(#cc-cards){display:none!important}
+body:not(.cc-home) #cc-oi{display:none}
+#cc-cards{display:none}body.cc-home #cc-cards{display:block}
+.cc-c{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;background:#fffdf9;border:1px solid #e3d3b8;border-radius:18px;padding:16px 18px;margin:0 0 12px;font:600 16px Poppins,system-ui,sans-serif;color:#6e2539;cursor:pointer}
+.cc-c small{display:block;font-weight:400;font-size:13px;color:#6b5a55}
+#cc-b{border:0;background:none;color:#6e2539;font-size:28px;line-height:1;padding:8px 12px 8px 0;cursor:pointer}
+#cc-oi{background:#7a2e3f;color:#fbf6ee;border-radius:22px;padding:16px;display:flex;gap:14px;align-items:center;margin:4px 0 14px;font-family:Poppins,system-ui,sans-serif}
+#cc-oi svg{flex:none}
+#cc-m{position:fixed;top:0;bottom:0;left:0;width:264px;z-index:9001;background:#fffdf9;border-right:1px solid #e3d3b8;padding:14px 12px;overflow:auto;transform:translateX(-105%);visibility:hidden;transition:transform .2s}
+#cc-m button{display:block;width:100%;text-align:left;border:0;background:none;padding:13px 10px;border-radius:12px;font:600 16px Poppins,system-ui,sans-serif;color:#4a2430;cursor:pointer}
+#cc-m #cc-x{width:48px;margin-left:auto;text-align:center}
+#cc-v{position:fixed;inset:0;z-index:9000;background:rgba(40,20,20,.4);display:none}
+body.cc-on #cc-m{transform:none;visibility:visible}body.cc-on #cc-v{display:block}
+</style>
+<script>
+(function(){
+var d=document,main=d.querySelector("main");
+function fecha(){d.body.classList.remove("cc-on")}
+var m=d.createElement("nav");m.id="cc-m";m.setAttribute("aria-label","Menu principal");var v=d.createElement("div");v.id="cc-v";v.onclick=fecha;
+d.addEventListener("keydown",function(e){if(e.key==="Escape")fecha()});
+function item(t,fn){var b=d.createElement("button");b.type="button";b.textContent=t;b.onclick=function(){fecha();if(fn)fn()};m.appendChild(b);return b}
+var x=item("✕");x.id="cc-x";x.setAttribute("aria-label","Fechar menu");
+item("Início",function(){d.body.classList.add("cc-home");scrollTo(0,0)});
+function ir(k){d.body.classList.remove("cc-home");d.querySelector('.tabs [data-tab="'+k+'"]').click();scrollTo(0,0)}
+[["est","Estratégia"],["video","Vídeo"],["fot","Fotos"],["aut","Autoridade"],["vend","Vendas"]].forEach(function(t){item(t[1],function(){ir(t[0])})});
+d.body.appendChild(v);d.body.appendChild(m);
+var b=d.createElement("button");b.id="cc-b";b.type="button";b.textContent="☰";b.setAttribute("aria-label","Menu");b.onclick=function(){d.body.classList.add("cc-on")};
+var oi=d.createElement("div");oi.id="cc-oi";oi.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="iab" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4A1C2B"/><stop offset=".55" stop-color="#1D1424"/><stop offset="1" stop-color="#4A1C2B"/></linearGradient><radialGradient id="iah" cx=".36" cy=".26" r=".85"><stop offset="0" stop-color="#FBE3E8"/><stop offset=".6" stop-color="#EBAFBF"/><stop offset="1" stop-color="#C9778D"/></radialGradient><linearGradient id="iav" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7FE3E0"/><stop offset=".28" stop-color="#2F6F8F"/><stop offset=".55" stop-color="#2A1B45"/><stop offset=".8" stop-color="#8A2F63"/><stop offset="1" stop-color="#F0A37C"/></linearGradient><clipPath id="iao"><circle cx="100" cy="100" r="98"/></clipPath></defs><circle cx="100" cy="100" r="98" fill="url(#iab)"/><g clip-path="url(#iao)"><path d="M48 204c3-36 26-46 52-46s49 10 52 46z" fill="#8E2F4A"/><path d="M78 170l7 16M122 170l-7 16" stroke="#FBE3E8" stroke-width="5" stroke-linecap="round"/><circle cx="100" cy="98" r="66" fill="url(#iah)"/><circle cx="100" cy="100" r="51" fill="#8E2F4A"/><circle cx="100" cy="100" r="42" fill="url(#iav)"/><path d="M70 86q8-19 28-23" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" opacity=".75"/><path d="M76 102q9-12 18 0M106 102q9-12 18 0" stroke="#EFFFFE" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M91 116q9 8 18 0" stroke="#EFFFFE" stroke-width="4" fill="none" stroke-linecap="round"/></g><circle cx="100" cy="100" r="96" fill="none" stroke="#E8C98A" stroke-width="3"/></svg>'+'<div><b>Oi! Eu sou a IAsmin.</b><br>Que conteúdo vamos criar hoje?</div>';
+var cs=d.createElement("div");cs.id="cc-cards";
+[["est","Estratégia","Comece por aqui"],["video","Vídeo","Legenda, telas e final"],["fot","Fotos","Transforme fotos em conteúdo"],["aut","Autoridade","Posts que mostram o que você sabe"],["vend","Vendas","Anúncios e ofertas"]].forEach(function(t){var c=d.createElement("button");c.type="button";c.className="cc-c";c.innerHTML="<span>"+t[1]+"<small>"+t[2]+"</small></span><span>›</span>";c.onclick=function(){ir(t[0])};cs.appendChild(c)});
+main.insertBefore(cs,main.firstChild);main.insertBefore(oi,main.firstChild);d.body.classList.add("cc-home");main.insertBefore(b,main.firstChild);
+})();
+</script>
 </body></html>
