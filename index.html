@@ -120,7 +120,26 @@ body{background:radial-gradient(700px 460px at 100% -5%,rgba(163,59,79,.20),tran
 .field-select,input[type=text],textarea{background:linear-gradient(180deg,rgba(235,235,240,.8),rgba(255,255,255,.85));box-shadow:inset 0 2px 5px rgba(60,60,80,.14)}
 h1+.sub::after{background:linear-gradient(90deg,#C9C9D2,#fff,#9A9AA6 50%,#8E2F45)}
 .bar{background:linear-gradient(180deg,#C9C9D1,#E9E9EE);box-shadow:inset 0 1px 3px rgba(60,60,80,.25)}
-.cmark{display:flex;align-items:center;gap:12px}.cmark svg{flex:none;border-radius:13px;box-shadow:0 4px 12px rgba(122,46,59,.28)}.cmark h1{margin:0}</style></head><body><main>
+.cmark{display:flex;align-items:center;gap:12px}.cmark svg{flex:none;border-radius:13px;box-shadow:0 4px 12px rgba(122,46,59,.28)}.cmark h1{margin:0}</style></head><body><div id="trava" role="dialog" aria-modal="true" aria-labelledby="trava-t" style="position:fixed;inset:0;z-index:99999;overflow:auto;background:#f6efe4;color:#2b1a22;display:flex;align-items:center;justify-content:center;padding:24px;font-family:Poppins,system-ui,sans-serif">
+<form id="trava-f" style="width:100%;max-width:340px;text-align:center">
+<h1 id="trava-t" style="margin:0 0 8px;font-size:26px;color:#6e2539">CorAge Conteúdo</h1>
+<p style="margin:0 0 20px">Digite o código que veio com a sua compra.</p>
+<input id="trava-c" aria-label="Código de acesso" autocomplete="off" autocapitalize="characters" spellcheck="false" style="box-sizing:border-box;width:100%;padding:14px;font-size:18px;text-align:center;border:1px solid #cbb8a8;border-radius:14px;background:#fff;color:#2b1a22">
+<p id="trava-e" role="alert" style="min-height:22px;margin:8px 0;color:#a3232f;font-size:14px"></p>
+<button type="submit" style="width:100%;padding:14px;font-size:17px;font-weight:700;border:0;border-radius:14px;background:#6e2539;color:#f6efe4">Entrar</button>
+<p style="margin:20px 0 0;font-size:15px">Ainda não tem? <a href="https://kiwify.app/vuxtKpX" style="color:#1f4e54;font-weight:700">Comprar por R$ 97</a></p>
+</form></div>
+<script>(function(){var H="60d3e4d42e5e11ce27bd4165af2ddca3232ec361b12610b9b49f08609fcc1c38",K="corageConteudoAcesso",t=document.getElementById("trava"),m=document.querySelector("main");
+function abrir(){t.remove();if(m)m.inert=false}
+var ok=false;try{ok=localStorage.getItem(K)===H}catch(e){}
+if(ok){abrir();return}
+setTimeout(function(){m=document.querySelector("main");if(m&&document.getElementById("trava"))m.inert=true},0);
+document.getElementById("trava-f").addEventListener("submit",function(ev){ev.preventDefault();
+var v=document.getElementById("trava-c").value.toUpperCase().replace(/[^A-Z0-9]/g,""),er=document.getElementById("trava-e");
+crypto.subtle.digest("SHA-256",new TextEncoder().encode(v)).then(function(b){var x=Array.from(new Uint8Array(b)).map(function(n){return("0"+n.toString(16)).slice(-2)}).join("");
+if(x!==H){er.textContent="Código não encontrado. Confira e tente de novo.";return}
+try{localStorage.setItem(K,H)}catch(e){}m=document.querySelector("main");abrir()})})})();</script>
+<main>
 <div class="cmark"><svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><defs><linearGradient id="cmg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C96A48"/><stop offset="1" stop-color="#7A2E3B"/></linearGradient></defs><rect width="48" height="48" rx="13" fill="url(#cmg)"/><rect x="15" y="9" width="18" height="30" rx="4" fill="none" stroke="#FAECE2" stroke-width="2"/><path d="M21 19v10l9-5z" fill="#FAECE2"/></svg><h1>CorAge <em>Conteúdo</em></h1></div><p class="sub">Seu vídeo pronto, com legenda, telas e final para seguir.</p>
 <details class="marca" id="cc-marca"><summary>Sua marca (preencha uma vez)</summary><div class="corpo">
 <label for="cc-arr">Seu @ do Instagram</label><input type="text" id="cc-arr" placeholder="@seuperfil" autocapitalize="none" autocorrect="off">
