@@ -593,7 +593,10 @@ document.querySelector(".tabs").addEventListener("click",function(ev){var b=ev.t
 (function(){
 var root=document.getElementById("au-root");
 if(!root)return;
+var DORES=["Não sei o que postar","Não sei o que vestir","Não sei o que comprar","Não sei o que falar","Não sei o que apresentar pra minha cliente","Não sei o que fazer com tanto curso","Não sei ser autoridade sem salto e blazer","Não sei vender","Não sei fazer conteúdo que conecta","Não quero aparecer","Não quero gravar vídeo"];
+var DOR_PRE="A dor que a minha cliente sente: ";
 var TIPOS=[
+{id:"dor",n:"Uma dor pronta",d:"Escolha na lista, sem digitar",txt:true,dor:true},
 {id:"rascunho",n:"Um rascunho meu",d:"Ideia solta ou texto que você escreveu",txt:true},
 {id:"palestra",n:"Trecho de palestra ou aula",d:"Que você deu ou assistiu",txt:true},
 {id:"livro",n:"Trecho de livro ou dos seus estudos",d:"Você digita o trecho e o autor",txt:true,fonte:true},
@@ -687,9 +690,10 @@ function cmd(a){var t=get(TIPOS,a.tipo),f=get(FORMS,a.formato),es=get(ESTILOS,a.
   +(fm&&fm.o==="humanizar"?"Este é um post humanizado: adapte os exemplos ao dia a dia real desta profissão, sem copiar literalmente. Ideias da área: "+(HUMAREA[a.area]||HUMAREA["Outra área de cuidado"])+".\n":"")
 +(m?"Marca: "+m.pos+" Tom de voz: "+m.tom+".\n":"")
   +"\nRegras:\n"
+  +(t.dor?"- O material é só a dor. Dê um passo prático e simples para começar a resolver. Não invente história, cliente nem depoimento.\n":"")
   +"- Use SÓ as ideias do material. Não invente frases, dados, estudos, nomes nem autores.\n"
   +"- Só cite autor ou fonte se estiver informado acima. Se não estiver, não cite ninguém.\n"
-  +"- Mostre o que ela sabe e defende, com um exemplo ou uma mini história curta.\n"
+  +(t.dor?"- Mostre o que ela sabe, com um exemplo prático.\n":"- Mostre o que ela sabe e defende, com um exemplo ou uma mini história curta.\n")
   +"- Escreva em português do Brasil, com frases curtas e palavras simples, no jeito de falar dela.\n"
   +"- Não prometa resultado, cura ou ganho. Respeite as regras da profissão dela.\n"
   +"- Não use as palavras nicho, vibe, prompt nem aparecer.\n"
@@ -765,7 +769,8 @@ function calHTML(a){var k=semKey();if(a.sem.k!==k){a.sem={k:k,f:{}}}var n=CAL.fi
 function draw(){var a=A(),h=calHTML(a)+'<details class="menu-oculto" name="au" style="margin:0 0 12px"><summary>O que é conteúdo de autoridade?</summary><div class="menu-oculto-corpo"><p style="margin:0;font-size:15.5px;line-height:1.6">É o post que mostra que você sabe do que fala. Você traz o que já tem (um rascunho, um trecho de palestra, uma anotação) e ele vira um texto pronto, no seu jeito.</p></div></details><div class="card'+(a.passo!==window.__auP?" au-in":"")+'">'+topo(a),t=get(TIPOS,a.tipo);window.__auP=a.passo;
   if(a.passo===1){h+='<p class="cap-sub" style="margin:0 0 10px;font-size:14.5px">Escolha uma opção.</p>'+TIPOS.map(function(x){return'<button type="button" class="au-op'+(a.tipo===x.id?" sel":"")+'" data-au="tipo" data-v="'+x.id+'">'+x.n+"<small>"+x.d+"</small></button>"}).join("")+nav(a,pronto(a))}
   else if(a.passo===2){
-    if(t.txt){h+='<p class="cap-sub" style="margin:0 0 8px;font-size:14.5px">Pode ser bagunçado. O que importa é a ideia.</p><textarea id="au-txt" rows="9" class="campo" placeholder="Cole ou escreva aqui">'+esc(a.texto)+'</textarea><details class="menu-oculto" name="au-dica" style="margin:10px 0 0"><summary>Prefere falar em vez de digitar?</summary><div class="menu-oculto-corpo"><p style="margin:0;font-size:15.5px;line-height:1.55">No teclado do celular, toque no microfone e fale. O texto aparece sozinho na caixa.</p></div></details>'+(t.fonte?'<label class="lab">Nome do autor e do livro</label><input type="text" id="au-fonte" class="campo" placeholder="Ex.: Nome do autor, título do livro" value="'+esc(a.fonte)+'"><p class="cap-sub" style="margin:6px 0 0;font-size:14.5px">Escreva igual está no livro, para não sair autor errado.</p>':"")}
+    if(t.dor){h+='<label class="lab">Qual dor?</label><select id="au-dor" class="field-select campo"><option value="">Escolha...</option>'+DORES.map(function(x){return'<option value="'+x+'"'+(a.texto===DOR_PRE+x?" selected":"")+">"+x+"</option>"}).join("")+'</select>'}
+    else if(t.txt){h+='<p class="cap-sub" style="margin:0 0 8px;font-size:14.5px">Pode ser bagunçado. O que importa é a ideia.</p><textarea id="au-txt" rows="9" class="campo" placeholder="Cole ou escreva aqui">'+esc(a.texto)+'</textarea><details class="menu-oculto" name="au-dica" style="margin:10px 0 0"><summary>Prefere falar em vez de digitar?</summary><div class="menu-oculto-corpo"><p style="margin:0;font-size:15.5px;line-height:1.55">No teclado do celular, toque no microfone e fale. O texto aparece sozinho na caixa.</p></div></details>'+(t.fonte?'<label class="lab">Nome do autor e do livro</label><input type="text" id="au-fonte" class="campo" placeholder="Ex.: Nome do autor, título do livro" value="'+esc(a.fonte)+'"><p class="cap-sub" style="margin:6px 0 0;font-size:14.5px">Escreva igual está no livro, para não sair autor errado.</p>':"")}
     else{var ft=t.id==="foto";h+='<div style="padding:12px;border-radius:12px;background:#f2e8d9"><p style="margin:0 0 6px;font-size:16px"><b>'+(ft?"A foto vai direto para o Gemini":"O áudio vai direto para o Gemini")+'</b></p><p style="margin:0;font-size:15.5px;line-height:1.55">Não precisa subir nada aqui. No passo 4 eu mostro onde anexar '+(ft?"a foto da anotação, do print ou da página":"o áudio da cliente ou da palestra")+".</p></div><p class='cap-sub' style='margin:10px 0 0;font-size:14.5px'>"+(ft?"Dica: tire a foto de frente para o papel, com a luz que tiver.":"Dica: áudio com pouco ruído fica melhor.")+"</p>"}
     h+=nav(a,pronto(a))}
   else if(a.passo===3){var e=est();h+=FORMS.map(function(x){return'<button type="button" class="au-op'+(a.formato===x.id?" sel":"")+'" data-au="form" data-v="'+x.id+'">'+x.n+"<small>"+x.d+"</small></button>"}).join("")
@@ -782,9 +787,9 @@ function top(){try{window.scrollTo({top:0,behavior:"smooth"})}catch(e){}}
 root.addEventListener("input",function(ev){var t=ev.target,a=A();
   if(t.id==="au-txt")a.texto=t.value;else if(t.id==="au-fonte")a.fonte=t.value;else if(t.id==="au-para")a.para=t.value;else if(t.id==="au-handle")a.handle=t.value;else if(t.id==="au-res"){a.res=t.value;var g=document.getElementById("au-guardar");if(g)g.disabled=!(String(t.value).trim().length>20);persist();return}else return;
   persist();var b=root.querySelector('[data-au="prox"]');if(b)b.disabled=!pronto(a)});
-root.addEventListener("change",function(ev){var t=ev.target,a=A();if(t.id==="au-estilo"){a.estilo=t.value;persist();return}if(t.id==="au-obj"){a.objetivo=t.value;a.fmt="";persist();draw();return}if(t.id==="au-fmt"){a.fmt=t.value;persist();return}if(t.id==="au-area"){a.area=t.value;persist();var b=root.querySelector('[data-au="prox"]');if(b)b.disabled=!pronto(a)}});
+root.addEventListener("change",function(ev){var t=ev.target,a=A();if(t.id==="au-dor"){a.texto=t.value?DOR_PRE+t.value:"";persist();draw();return}if(t.id==="au-estilo"){a.estilo=t.value;persist();return}if(t.id==="au-obj"){a.objetivo=t.value;a.fmt="";persist();draw();return}if(t.id==="au-fmt"){a.fmt=t.value;persist();return}if(t.id==="au-area"){a.area=t.value;persist();var b=root.querySelector('[data-au="prox"]');if(b)b.disabled=!pronto(a)}});
 root.addEventListener("click",function(ev){var b=ev.target.closest&&ev.target.closest("[data-au]");if(!b)return;var k=b.getAttribute("data-au"),a=A();
-  if(k==="tipo"){a.tipo=b.getAttribute("data-v");persist();draw()}
+  if(k==="tipo"){var nv=b.getAttribute("data-v");if((nv==="dor")!==(a.tipo==="dor"))a.texto="";a.tipo=nv;persist();draw()}
   else if(k==="form"){a.formato=b.getAttribute("data-v");persist();draw()}
   else if(k==="prox"){if(!pronto(a))return;a.passo=Math.min(5,a.passo+1);persist();draw();top()}
   else if(k==="volta"){a.passo=Math.max(1,a.passo-1);a.feito=false;persist();draw();top()}
